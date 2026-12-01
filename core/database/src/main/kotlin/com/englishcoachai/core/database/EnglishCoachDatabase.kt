@@ -3,6 +3,7 @@ package com.englishcoachai.core.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.englishcoachai.core.database.dao.ActivityDao
 import com.englishcoachai.core.database.dao.ContentDao
 import com.englishcoachai.core.database.dao.UserDao
@@ -46,7 +47,7 @@ abstract class EnglishCoachDatabase : RoomDatabase() {
     abstract fun activityDao(): ActivityDao
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         const val NAME = "english_coach.db"
     }
 }
@@ -57,5 +58,12 @@ abstract class EnglishCoachDatabase : RoomDatabase() {
  * Aucune migration destructive n'est autorisée : l'historique pédagogique doit être conservé.
  */
 object Migrations {
-    val ALL: Array<Migration> = emptyArray()
+    /** v1 → v2 : méthode d'évaluation des niveaux. Les niveaux existants proviennent de tests. */
+    val MIGRATION_1_2 = object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE language_level ADD COLUMN method TEXT NOT NULL DEFAULT 'TEST'")
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
 }

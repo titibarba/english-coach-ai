@@ -9,6 +9,7 @@ dependencies {
     api(project(":core:common"))
     api(project(":core:ai"))
     implementation(project(":core:pedagogy"))
+    api(project(":core:evaluation"))
     implementation(project(":core:database"))
     implementation(project(":core:datastore"))
     implementation(libs.kotlinx.serialization.json)

@@ -13,6 +13,7 @@ build-logic/convention   Plugins Gradle partagés (android.library, compose, fea
 
 core/model         (JVM)  Modèles de domaine purs : CECRL, compétences, modes, vocabulaire, erreurs…
 core/pedagogy      (JVM)  Logique pédagogique pure : SM-2, générateur de séance, trame 12 semaines, régularité
+core/evaluation    (JVM)  Moteur d'évaluation : banque du test de positionnement, notation par compétence
 core/common               Dispatchers, portée applicative, horloge injectable
 core/designsystem         Thème clair/sombre, composants, graphique, synthèse vocale de l'appareil
 core/database             Room chiffré (SQLCipher), 19 tables, DAO, migrations, gestion de clé Keystore
@@ -23,7 +24,7 @@ core/notifications        Rappel quotidien WorkManager, report « Plus tard »
 
 feature/*                 Un module par domaine d'écran : dashboard, program, lesson, tutor (+ vocal),
                           pronunciation, listening, grammar, vocabulary, finance, simulation, history,
-                          progress, settings
+                          progress, settings, onboarding (accueil), assessment (test de positionnement)
 ```
 
 Règles de dépendance :
@@ -32,7 +33,7 @@ L'app compose les écrans et fournit les callbacks de navigation. `core:pedagogy
 dépendance Android et sont testés en JVM pur.
 
 Correspondance avec les séparations demandées : UI = `feature/*` + `designsystem` ; logique pédagogique = `pedagogy` ;
-utilisateurs = `UserRepository` ; moteur d'évaluation = `pedagogy` (module `evaluation` prévu en phase 2) ;
+utilisateurs = `UserRepository` ; moteur d'évaluation = `evaluation` ;
 vocabulaire = `VocabularyRepository` + SM-2 ; conversation vocale = `feature/tutor` (+ `core/speech` en phase 6) ;
 IA = `core/ai` ; stockage = `database` + `datastore`.
 
@@ -42,13 +43,13 @@ IA = `core/ai` ; stockage = `database` + `datastore`.
 Les écrans observent des `Flow` Room : toute écriture (révision, conversation) met à jour le tableau de bord
 et les statistiques sans rafraîchissement manuel.
 
-## Base de données (version 1, schéma exporté dans `core/database/schemas`)
+## Base de données (version 2, schémas exportés dans `core/database/schemas`)
 Les 17 entités demandées, plus 2 tables pour les listes de vocabulaire personnalisées :
 
 | Table | Rôle |
 |---|---|
 | user_profile | Profil (objectif quotidien, jours/semaine) |
-| language_level | Niveau CECRL **par compétence**, historisé, lié à l'évaluation source |
+| language_level | Niveau CECRL **par compétence**, historisé, lié à l'évaluation source, avec sa **méthode** (test, auto-évaluation, IA) |
 | learning_goal, learning_plan | Objectifs et plan de 12 semaines (personnalisation JSON) |
 | lesson, lesson_progress | Leçons et progression ; `currentStepIndex` permet la reprise |
 | vocabulary_item | Terme, traduction, définition, API, audio, exemple, CECRL, catégorie, état SM-2 |
@@ -63,11 +64,33 @@ Les 17 entités demandées, plus 2 tables pour les listes de vocabulaire personn
 | daily_learning_activity | Temps et activité par jour (unique par utilisateur et par jour) |
 
 Clés étrangères avec `CASCADE` ou `SET NULL`, index sur toutes les colonnes de jointure et de tri.
-Migrations : `Migrations.ALL` ; règle du projet, pas de migration destructive, et chaque montée de version
-s'accompagne d'un test de migration.
+Migrations : `Migrations.ALL`. La v1 → v2 ajoute `language_level.method` et est vérifiée par `MigrationTest`
+(schéma v1 réel, données conservées). Règle du projet : aucune migration destructive, et un test par montée de version.
 
 Contenu initial (`core/data/src/main/assets/seed`) : 51 entrées de vocabulaire (31 finance, 10 professionnel,
 10 quotidien), 5 scénarios, 22 exercices de grammaire. Le chargement est idempotent et n'écrase jamais la progression.
+
+## Test de positionnement (phase 2)
+Module `core/evaluation`, en Kotlin pur. Il contient 70 questions originales et 30 énoncés « Je peux… », de A1 à C1.
+
+| Compétence | Méthode | Détail |
+|---|---|---|
+| Vocabulaire, grammaire | Test | 3 questions par niveau, 4 choix |
+| Compréhension écrite | Test | 1 texte par niveau, 3 questions |
+| Compréhension orale | Test | 1 extrait par niveau lu par la voix de l'appareil (débit croissant), 2 écoutes, 2 questions. Si aucune voix anglaise n'est installée : « Non évalué » |
+| Expression écrite | Auto-évaluation | Plus un courriel rédigé, conservé pour une notation par l'IA (phase 5) |
+| Expression orale, prononciation, fluidité | Auto-évaluation | Mesure vocale prévue en phase 6 |
+
+Règles anti-surévaluation (toutes testées) :
+- un niveau est validé avec au moins 2/3 de bonnes réponses, et tous les niveaux inférieurs doivent l'être aussi ;
+- le test d'une compétence s'arrête au premier échec ; C2 n'est jamais attribué ;
+- l'auto-évaluation est plafonnée au meilleur niveau de compréhension mesuré ;
+- un échec dès A1 est affiché « A1 pas encore acquis » ;
+- **aucun niveau global** n'est attribué ; un « niveau de travail » (médiane basse des compétences mesurées) adapte les cours et le professeur ;
+- simulation : sur 2 000 tests passés en répondant au hasard, moins de 1 % des résultats dépassent A2.
+
+Résultat : niveaux par compétence et méthode, priorités (3 compétences les plus faibles), points de grammaire
+à revoir, nouveau plan actif (l'ancien est archivé). Une réévaluation est proposée après 28 jours, et l'historique est conservé.
 
 ## Professeur IA
 `TutorGateway` est le point d'entrée unique :
@@ -86,7 +109,9 @@ Ni nom, ni courriel, ni identifiant. Corrections : accumulées et présentées e
 - Export JSON complet, suppression des conversations, suppression des enregistrements audio.
 - Journalisation HTTP en debug seulement, sans contenu.
 
-## Tests (46)
+## Tests (65)
 pedagogy 15 (SM-2, séances, régularité) · database 6 · datastore 1 · ai 5 (backend simulé MockWebServer, erreurs, hors ligne,
 limiteur) · data 6 (contenu, révisions, conversation hors ligne, HTTPS, export/suppression) · notifications 3 ·
-app 10 (navigation de bout en bout avec Hilt, 4 formats d'écran dont tablette paysage et mode sombre, avec captures).
+evaluation 11 (banque, seuils, arrêt anticipé, hasard, plafonnement, absence de niveau global) · database +2 (migration v1 → v2) ·
+data +2 (accueil, enregistrement de l'évaluation, réévaluation) ·
+app 14 (navigation de bout en bout avec Hilt, accueil et test complet, 4 formats d'écran, mode sombre, captures).

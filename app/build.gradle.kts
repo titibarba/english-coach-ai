@@ -15,8 +15,8 @@ android {
     namespace = "com.englishcoachai.app"
     defaultConfig {
         applicationId = "com.englishcoachai.app"
-        versionCode = 1
-        versionName = "0.1.0-phase1"
+        versionCode = 2
+        versionName = "0.2.0-phase2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
     }
@@ -42,10 +42,10 @@ android {
 }
 
 dependencies {
-    listOf("model", "common", "pedagogy", "designsystem", "database", "datastore", "data", "ai", "notifications")
+    listOf("model", "common", "pedagogy", "evaluation", "designsystem", "database", "datastore", "data", "ai", "notifications")
         .forEach { implementation(project(":core:$it")) }
     listOf("dashboard", "program", "lesson", "tutor", "pronunciation", "listening", "grammar", "vocabulary",
-        "finance", "simulation", "history", "progress", "settings").forEach { implementation(project(":feature:$it")) }
+        "finance", "simulation", "history", "progress", "settings", "onboarding", "assessment").forEach { implementation(project(":feature:$it")) }
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)

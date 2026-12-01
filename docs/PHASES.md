@@ -14,8 +14,20 @@ Légende : ✅ implémenté et testé · 🟡 partiel · ⏳ à faire
   - rappels quotidiens et report d'une heure ;
   - export et suppression des données, consentements.
 
+## Phase 2 — Profil utilisateur et test de positionnement ✅
+- ✅ Accueil au premier lancement, en 5 étapes : bienvenue, profil, objectifs, consentements, présentation du test. L'état est conservé si l'app est interrompue.
+- ✅ Test de positionnement sur 8 compétences évaluées séparément (voir ARCHITECTURE.md), sans niveau global tiré d'un test écrit.
+- ✅ Profil détaillé par compétence, avec sa méthode ; lacunes identifiées ; plan personnalisé créé (priorités, niveau de travail, grammaire à revoir).
+- ✅ Priorités visibles dans « Mon programme » ; le professeur IA reçoit le niveau de travail.
+- ✅ Réévaluation : carte sur le tableau de bord après 28 jours, bouton dans Progression, historique des évaluations.
+- ✅ Base de données v2 avec migration testée.
+- Limites honnêtes :
+  - l'expression orale, la prononciation et la fluidité restent auto-évaluées jusqu'à la phase 6 ;
+  - l'expression écrite est auto-évaluée, et son échantillon sera noté par l'IA en phase 5 ;
+  - la compréhension orale exige une voix anglaise installée sur le téléphone (sinon « Non évalué ») ;
+  - un test interrompu ne reprend pas : il faut le recommencer (choix délibéré, pour ne pas fausser le chronométrage).
+
 ## Ce qui reste (signalé dans l'app par un encart « En développement — phase N »)
-- ⏳ **Phase 2** : parcours d'accueil, test de positionnement par compétence (8 compétences), réévaluation périodique, module `core/evaluation`.
 - ⏳ **Phase 3** : génération du plan personnalisé, cours guidé avec minuterie, reprise d'un cours interrompu, `LessonProgress`.
 - 🟡 **Phase 4** : vocabulaire ✅ ; exercices de grammaire interactifs (22 exercices déjà en base, pas encore jouables) ⏳ ; listes personnalisées créées par l'utilisateur ⏳.
 - 🟡 **Phase 5** : client, contrat et repli ✅ ; backend de référence ⏳ ; évaluation de fin de séance ⏳ ; prompts du professeur ⏳.

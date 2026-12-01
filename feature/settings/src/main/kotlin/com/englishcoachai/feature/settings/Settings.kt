@@ -85,7 +85,7 @@ fun SettingsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             OutlinedTextField(occupation, { occupation = it }, Modifier.fillMaxWidth(), label = { Text("Poste") }, singleLine = true,
                 placeholder = { Text("Ex. : conseiller en financement hypothécaire") })
             Text("Objectif quotidien : $goal min · $days jours par semaine", style = MaterialTheme.typography.bodyMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(15, 30, 45, 60).forEach { FilterChip(goal == it, { goal = it }, { Text("$it min") }) } }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(15, 30, 45, 60).forEach { FilterChip(goal == it, { goal = it }, { Text(if (it == 60) "1 h" else "$it min", maxLines = 1) }) } }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(3, 4, 5, 6, 7).forEach { FilterChip(days == it, { days = it }, { Text("$it j") }) } }
             Button(onClick = { vm.saveProfile(name, occupation, goal, days) }) { Text("Enregistrer le profil") }
 

@@ -25,17 +25,6 @@ import java.io.File
 @Config(application = HiltTestApplication::class)
 class ScreenSizeTest : AppTestBase() {
 
-    private fun shot(name: String) {
-        compose.waitForIdle()
-        val dir = File("build/screenshots").apply { mkdirs() }
-        File(dir, "$name.png").outputStream().use {
-            val view = compose.activity.window.decorView
-            val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-            view.draw(android.graphics.Canvas(bmp))
-            bmp.compress(Bitmap.CompressFormat.PNG, 100, it)
-        }
-    }
-
     private fun tour(prefix: String) {
         compose.onAllNodesWithText("Tableau de bord")[0].assertIsDisplayed()
         shot("${prefix}_01_dashboard")

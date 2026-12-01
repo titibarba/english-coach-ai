@@ -35,6 +35,7 @@ class ConversationRepository @Inject constructor(
     private val contentDao: ContentDao,
     private val users: UserRepository,
     private val gateway: TutorGateway,
+    private val assessments: AssessmentRepository,
     private val clock: AppClock,
 ) {
     val summaries: Flow<List<ConversationSummary>> =
@@ -64,7 +65,8 @@ class ConversationRepository @Inject constructor(
         val mistakes = dao.observeRecurringMistakes(session.userId, 5).first().map { "${it.original} → ${it.corrected}" }
         val context = PedagogicalContext(
             mode = session.mode,
-            level = users.skillLevels.first().firstOrNull { it.skill == com.englishcoachai.core.model.Skill.SPEAKING }?.level,
+            level = assessments.priorities.first()?.workingLevel
+                ?: users.skillLevels.first().firstOrNull { it.skill == com.englishcoachai.core.model.Skill.SPEAKING }?.level,
             scenarioBrief = session.scenarioId?.let { contentDao.getScenario(it)?.rolePlayBrief },
             recurringMistakes = mistakes,
         )

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
@@ -37,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.englishcoachai.core.data.AssessmentRepository
 import com.englishcoachai.core.data.PreferencesRepository
 import com.englishcoachai.core.data.ProgressRepository
 import com.englishcoachai.core.data.UserRepository
@@ -63,18 +65,26 @@ data class DashboardUiState(
     val consistency: Consistency? = null,
     val dailyGoalMinutes: Int = 30,
     val sessionMinutes: Int = 30,
+    val hasPlacement: Boolean = true,
+    val reassessmentDue: Boolean = false,
 )
 
 @HiltViewModel
-class DashboardViewModel @Inject constructor(users: UserRepository, progress: ProgressRepository, prefs: PreferencesRepository) : ViewModel() {
-    val state: StateFlow<DashboardUiState> = combine(users.profile, progress.dashboardStats, progress.consistency, prefs.preferences) { p, s, c, pr ->
+class DashboardViewModel @Inject constructor(
+    users: UserRepository, progress: ProgressRepository, prefs: PreferencesRepository, assessments: AssessmentRepository,
+) : ViewModel() {
+    private val base = combine(users.profile, progress.dashboardStats, progress.consistency, prefs.preferences) { p, s, c, pr ->
         DashboardUiState(p?.displayName.orEmpty(), s, c, p?.dailyGoalMinutes ?: 30, pr.sessionMinutes)
+    }
+    val state: StateFlow<DashboardUiState> = combine(base, assessments.priorities, assessments.reassessmentDue) { b, pri, due ->
+        b.copy(hasPlacement = pri != null, reassessmentDue = due)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
 }
 
 class DashboardActions(
     val openLesson: () -> Unit, val openReview: () -> Unit, val openTutor: () -> Unit,
     val openSimulations: () -> Unit, val openFinance: () -> Unit, val openSettings: () -> Unit, val openProgress: () -> Unit,
+    val openAssessment: () -> Unit,
 )
 
 fun NavGraphBuilder.dashboardScreen(actions: DashboardActions) {
@@ -104,6 +114,14 @@ fun DashboardScreen(state: DashboardUiState, a: DashboardActions) {
                         Icon(Icons.Filled.PlayArrow, null); Text("  Cours du jour (${state.sessionMinutes} min)")
                     }
                 }
+            }
+            if (!state.hasPlacement || state.reassessmentDue) {
+                NavCard(
+                    if (state.hasPlacement) "Réévaluation recommandée" else "Test de positionnement",
+                    if (state.hasPlacement) "Votre dernier test date de plus de 4 semaines : mesurez vos progrès."
+                    else "20 à 30 minutes pour mesurer vos 8 compétences et personnaliser le programme.",
+                    Icons.Outlined.Quiz, a.openAssessment,
+                )
             }
             state.consistency?.let { c ->
                 Text(consistencyMessage(c), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

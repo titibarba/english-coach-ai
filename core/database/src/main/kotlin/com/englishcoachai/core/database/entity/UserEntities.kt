@@ -1,9 +1,11 @@
 package com.englishcoachai.core.database.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.englishcoachai.core.model.AssessmentMethod
 import com.englishcoachai.core.model.CefrLevel
 import com.englishcoachai.core.model.LearningModule
 import com.englishcoachai.core.model.Skill
@@ -40,6 +42,8 @@ data class LanguageLevelEntity(
     val score: Float,
     val assessedAt: Long,
     val assessmentId: Long? = null,
+    /** Ajouté en v2 : distingue un niveau mesuré d'une auto-évaluation. */
+    @ColumnInfo(defaultValue = "TEST") val method: AssessmentMethod = AssessmentMethod.TEST,
 )
 
 @Entity(

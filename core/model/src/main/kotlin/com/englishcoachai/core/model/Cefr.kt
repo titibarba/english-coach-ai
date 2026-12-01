@@ -22,4 +22,17 @@ enum class Skill(val labelFr: String) {
     FLUENCY("Fluidité"),
 }
 
-data class SkillLevel(val skill: Skill, val level: CefrLevel?, val score: Float?, val assessedAtMillis: Long?)
+data class SkillLevel(
+    val skill: Skill,
+    val level: CefrLevel?,
+    val score: Float?,
+    val assessedAtMillis: Long?,
+    val method: AssessmentMethod? = null,
+)
+
+/** Comment un niveau a été obtenu : la méthode est toujours affichée à côté du niveau. */
+enum class AssessmentMethod(val labelFr: String) {
+    TEST("Mesuré par test"),
+    SELF_ASSESSMENT("Auto-évaluation"),
+    AI_EVALUATION("Évalué par l'IA"),
+}

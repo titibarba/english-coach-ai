@@ -43,6 +43,13 @@ import com.englishcoachai.core.designsystem.NavCard
 import com.englishcoachai.core.model.SegmentType
 import com.englishcoachai.core.model.TutorMode
 import com.englishcoachai.feature.dashboard.DashboardActions
+import com.englishcoachai.feature.assessment.AssessmentRoute
+import com.englishcoachai.feature.assessment.assessmentScreen
+import com.englishcoachai.feature.onboarding.OnboardingRoute
+import com.englishcoachai.feature.onboarding.onboardingScreen
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import com.englishcoachai.feature.dashboard.DashboardRoute
 import com.englishcoachai.feature.dashboard.dashboardScreen
 import com.englishcoachai.feature.finance.FinanceRoute
@@ -88,10 +95,14 @@ enum class TopLevelDestination(val label: String, val selectedIcon: ImageVector,
 
 /** Barre de navigation en bas sur téléphone, rail latéral sur tablette et écrans larges (adaptatif). */
 @Composable
-fun EnglishCoachApp(nav: NavHostController = rememberNavController()) {
+fun EnglishCoachApp(startWithOnboarding: Boolean = false, nav: NavHostController = rememberNavController()) {
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
+    // Pas de navigation globale pendant l'accueil et le test : l'utilisateur reste concentré.
+    val immersive = destination?.let { it.hasRoute(OnboardingRoute::class) || it.hasRoute(AssessmentRoute::class) } ?: startWithOnboarding
+    val defaultType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfo())
     NavigationSuiteScaffold(
+        layoutType = if (immersive) NavigationSuiteType.None else defaultType,
         navigationSuiteItems = {
             TopLevelDestination.entries.forEach { d ->
                 val selected = destination?.hierarchy?.any { it.hasRoute(d.routeClass) } == true
@@ -105,7 +116,7 @@ fun EnglishCoachApp(nav: NavHostController = rememberNavController()) {
             }
         },
     ) {
-        AppNavHost(nav)
+        AppNavHost(nav, startWithOnboarding)
     }
 }
 
@@ -116,9 +127,18 @@ fun NavHostController.navigateTopLevel(d: TopLevelDestination) = navigate(d.rout
 }
 
 @Composable
-fun AppNavHost(nav: NavHostController) {
+fun AppNavHost(nav: NavHostController, startWithOnboarding: Boolean) {
     val back: () -> Unit = { nav.popBackStack() }
-    NavHost(nav, startDestination = DashboardRoute) {
+    val goHome: () -> Unit = { nav.navigate(DashboardRoute) { popUpTo(0) { inclusive = true } } }
+    NavHost(nav, startDestination = if (startWithOnboarding) OnboardingRoute else DashboardRoute) {
+        onboardingScreen(
+            onStartTest = { nav.navigate(AssessmentRoute) { popUpTo(0) { inclusive = true } } },
+            onSkipTest = goHome,
+        )
+        assessmentScreen(
+            onExit = { if (!nav.popBackStack()) goHome() },
+            onOpenProgram = { nav.navigate(ProgramRoute) { popUpTo(0) { inclusive = true } } },
+        )
         dashboardScreen(
             DashboardActions(
                 openLesson = { nav.navigate(LessonRoute) },
@@ -128,9 +148,10 @@ fun AppNavHost(nav: NavHostController) {
                 openFinance = { nav.navigate(FinanceRoute) },
                 openSettings = { nav.navigate(SettingsRoute) },
                 openProgress = { nav.navigateTopLevel(TopLevelDestination.PROGRESS) },
+                openAssessment = { nav.navigate(AssessmentRoute) },
             )
         )
-        programScreen()
+        programScreen(openAssessment = { nav.navigate(AssessmentRoute) })
         lessonScreen(back) { segment ->
             when (segment) {
                 SegmentType.VOCABULARY -> nav.navigate(VocabularyReviewRoute())
@@ -154,7 +175,7 @@ fun AppNavHost(nav: NavHostController) {
         financeScreen(back, openReview = { nav.navigate(VocabularyReviewRoute(VocabularyCategory.FINANCE.name)) }, openSimulations = { nav.navigate(SimulationRoute) })
         simulationScreen(back) { s -> nav.navigate(TutorChatRoute(s.mode.name, scenarioId = s.id)) }
         historyScreen(back) { s -> nav.navigate(TutorChatRoute(s.mode.name, sessionId = s.id)) }
-        progressScreen(openHistory = { nav.navigate(HistoryRoute) })
+        progressScreen(openHistory = { nav.navigate(HistoryRoute) }, openAssessment = { nav.navigate(AssessmentRoute) })
         settingsScreen(back)
     }
 }

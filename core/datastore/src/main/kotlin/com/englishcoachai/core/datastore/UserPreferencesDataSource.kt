@@ -34,6 +34,7 @@ class UserPreferencesDataSource @Inject constructor(private val store: DataStore
                 modelTrainingConsent = p[TRAINING_CONSENT] ?: d.modelTrainingConsent,
                 backendUrl = p[BACKEND_URL] ?: d.backendUrl,
                 contentSeedVersion = p[SEED_VERSION] ?: d.contentSeedVersion,
+                onboardingCompleted = p[ONBOARDING_DONE] ?: d.onboardingCompleted,
             )
         }
 
@@ -47,6 +48,7 @@ class UserPreferencesDataSource @Inject constructor(private val store: DataStore
     suspend fun setModelTrainingConsent(value: Boolean) = store.edit { it[TRAINING_CONSENT] = value }
     suspend fun setBackendUrl(url: String) = store.edit { it[BACKEND_URL] = url.trim() }
     suspend fun setContentSeedVersion(version: Int) = store.edit { it[SEED_VERSION] = version }
+    suspend fun setOnboardingCompleted(value: Boolean) = store.edit { it[ONBOARDING_DONE] = value }
 
     private companion object {
         val THEME = stringPreferencesKey("theme_mode")
@@ -59,5 +61,6 @@ class UserPreferencesDataSource @Inject constructor(private val store: DataStore
         val TRAINING_CONSENT = booleanPreferencesKey("consent_model_training")
         val BACKEND_URL = stringPreferencesKey("backend_url")
         val SEED_VERSION = intPreferencesKey("content_seed_version")
+        val ONBOARDING_DONE = booleanPreferencesKey("onboarding_completed")
     }
 }

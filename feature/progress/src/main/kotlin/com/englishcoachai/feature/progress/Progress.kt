@@ -27,7 +27,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.englishcoachai.core.data.AssessmentRepository
 import com.englishcoachai.core.data.ChartPeriod
+import com.englishcoachai.core.model.AssessmentSummary
+import androidx.compose.material3.OutlinedButton
 import com.englishcoachai.core.data.ProgressRepository
 import com.englishcoachai.core.data.UserRepository
 import com.englishcoachai.core.designsystem.BarChart
@@ -56,21 +59,23 @@ import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class ProgressViewModel @Inject constructor(progress: ProgressRepository, users: UserRepository) : ViewModel() {
+class ProgressViewModel @Inject constructor(progress: ProgressRepository, users: UserRepository, assessments: AssessmentRepository) : ViewModel() {
+    val history = assessments.history.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val period = MutableStateFlow(ChartPeriod.WEEK)
     val series = period.flatMapLatest { progress.series(it) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val consistency = progress.consistency.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val skills = users.skillLevels.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 }
 
-fun NavGraphBuilder.progressScreen(openHistory: () -> Unit) {
+fun NavGraphBuilder.progressScreen(openHistory: () -> Unit, openAssessment: () -> Unit) {
     composable<ProgressRoute> {
         val vm: ProgressViewModel = hiltViewModel()
         val period by vm.period.collectAsStateWithLifecycle()
         val series by vm.series.collectAsStateWithLifecycle()
         val consistency by vm.consistency.collectAsStateWithLifecycle()
         val skills by vm.skills.collectAsStateWithLifecycle()
-        ProgressScreen(period, { vm.period.value = it }, series, consistency, skills, openHistory)
+        val history by vm.history.collectAsStateWithLifecycle()
+        ProgressScreen(period, { vm.period.value = it }, series, consistency, skills, history, openHistory, openAssessment)
     }
 }
 
@@ -79,7 +84,7 @@ private val dayFmt = DateTimeFormatter.ofPattern("d MMM", Locale.CANADA_FRENCH)
 @Composable
 fun ProgressScreen(
     period: ChartPeriod, onPeriod: (ChartPeriod) -> Unit, series: List<DailyActivity>, consistency: Consistency?,
-    skills: List<SkillLevel>, openHistory: () -> Unit,
+    skills: List<SkillLevel>, history: List<AssessmentSummary>, openHistory: () -> Unit, openAssessment: () -> Unit,
 ) {
     EcScreen("Progression", actions = { IconButton(onClick = openHistory) { Icon(Icons.Outlined.History, "Historique") } }) { pad ->
         Column(Modifier.verticalScroll(rememberScrollState()).padding(pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -112,13 +117,30 @@ fun ProgressScreen(
             SectionTitle("Niveau estimé par compétence (CECRL)")
             skills.forEach { s ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(s.skill.labelFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Column(Modifier.weight(1f)) {
+                        Text(s.skill.labelFr, style = MaterialTheme.typography.bodyMedium)
+                        s.method?.let { Text(it.labelFr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
                     LevelBadge(s.level)
                 }
             }
             Text("Les niveaux proviennent uniquement de vos évaluations ; aucun niveau n'est attribué sans mesure.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            PhaseNotice(2, "Test de positionnement par compétence (compréhension écrite et orale, expression écrite et orale, grammaire, vocabulaire, prononciation, fluidité).")
+            Text("L'expression orale, la prononciation et la fluidité sont auto-évaluées jusqu'à leur mesure vocale (phase 6).",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(onClick = openAssessment, modifier = Modifier.fillMaxWidth()) {
+                Text(if (history.isEmpty()) "Passer le test de positionnement" else "Refaire l'évaluation")
+            }
+            if (history.isNotEmpty()) {
+                SectionTitle("Historique des évaluations")
+                history.forEach { h ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(java.text.DateFormat.getDateInstance().format(java.util.Date(h.completedAtMillis)), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        Text("Niveau de travail  ", style = MaterialTheme.typography.labelSmall)
+                        LevelBadge(h.workingLevel)
+                    }
+                }
+            }
             PhaseNotice(9, "Évaluation hebdomadaire, rapport mensuel et courbes de progression en conversation et en compréhension orale.")
         }
     }

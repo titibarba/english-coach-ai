@@ -23,6 +23,7 @@ data class UserPreferences(
     val modelTrainingConsent: Boolean = false,
     val backendUrl: String = "",
     val contentSeedVersion: Int = 0,
+    val onboardingCompleted: Boolean = false,
 )
 
 data class DailyActivity(
@@ -43,3 +44,25 @@ data class DashboardStats(
     val todaySeconds: Int,
     val daysPracticedThisWeek: Int,
 )
+
+/** Objectifs proposés à l'accueil, tirés du profil de l'apprenant. */
+val DEFAULT_LEARNING_GOALS = listOf(
+    "Devenir bilingue",
+    "Parler anglais avec fluidité",
+    "Comprendre les anglophones à vitesse normale",
+    "Améliorer ma prononciation",
+    "Maîtriser l'anglais professionnel",
+    "Travailler entièrement en anglais",
+    "Maîtriser le vocabulaire financier canadien",
+    "Être à l'aise en réunion",
+)
+
+/** Priorités issues de la dernière évaluation : guident le plan et le professeur. */
+data class PlanPriorities(
+    val workingLevel: CefrLevel?,
+    val focusSkills: List<Skill>,
+    val weakGrammarTopics: List<String>,
+    val createdAtMillis: Long,
+)
+
+data class AssessmentSummary(val id: Long, val type: String, val completedAtMillis: Long, val workingLevel: CefrLevel?)

@@ -20,3 +20,8 @@ dependencies {
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.room.testing)
 }
+
+// Le schéma Room est exporté par KSP ; les tests de migration le lisent comme ressource de test.
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("UnitTestAssets") }.configureEach {
+    dependsOn(tasks.matching { it.name.startsWith("ksp") && it.name.endsWith("Kotlin") && !it.name.contains("Test") })
+}

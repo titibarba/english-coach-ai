@@ -3,6 +3,7 @@ package com.englishcoachai.core.database.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.englishcoachai.core.database.entity.AssessmentEntity
 import com.englishcoachai.core.database.entity.LanguageLevelEntity
@@ -42,4 +43,31 @@ interface UserDao {
     @Insert suspend fun insertPlan(plan: LearningPlanEntity): Long
     @Query("SELECT * FROM learning_plan WHERE userId = :userId AND status = 'ACTIVE' ORDER BY createdAt DESC LIMIT 1")
     fun observeActivePlan(userId: Long): Flow<LearningPlanEntity?>
+
+    @Query("SELECT * FROM assessment WHERE userId = :userId AND type = :type AND completedAt IS NOT NULL ORDER BY completedAt DESC LIMIT 1")
+    fun observeLatestAssessment(userId: Long, type: String): Flow<AssessmentEntity?>
+
+    @Query("UPDATE learning_plan SET status = 'ARCHIVED' WHERE userId = :userId AND status = 'ACTIVE'")
+    suspend fun archiveActivePlans(userId: Long)
+
+    @Query("DELETE FROM learning_goal WHERE userId = :userId")
+    suspend fun clearGoals(userId: Long)
+
+    @Insert suspend fun insertGoals(goals: List<LearningGoalEntity>)
+
+    @Transaction
+    suspend fun replaceGoals(userId: Long, goals: List<LearningGoalEntity>) {
+        clearGoals(userId)
+        insertGoals(goals)
+    }
+
+    /** Enregistre atomiquement une évaluation, ses niveaux par compétence et le nouveau plan actif. */
+    @Transaction
+    suspend fun savePlacement(assessment: AssessmentEntity, levels: List<LanguageLevelEntity>, plan: LearningPlanEntity): Long {
+        val id = insertAssessment(assessment)
+        insertLevels(levels.map { it.copy(assessmentId = id) })
+        archiveActivePlans(assessment.userId)
+        insertPlan(plan)
+        return id
+    }
 }
