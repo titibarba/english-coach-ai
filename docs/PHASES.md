@@ -1,0 +1,32 @@
+# État d'avancement
+
+Légende : ✅ implémenté et testé · 🟡 partiel · ⏳ à faire
+
+## Phase 1 — Architecture, navigation, interface ✅
+- ✅ Projet multi-modules (24 modules) avec convention plugins ; compile sans erreur (debug, release R8, AAB).
+- ✅ Les 14 écrans demandés, plus l'accueil Pratique et l'écran de révision ; navigation typée ; barre (téléphone) ou rail (tablette).
+- ✅ Thème clair, sombre ou système ; interface en français ; vérifiée sur petit téléphone, téléphone, tablette paysage et mode sombre.
+- ✅ Base Room chiffrée (19 tables, schéma v1 exporté), DataStore, Hilt, WorkManager.
+- ✅ Livré en avance sur les phases suivantes, car c'est la fondation :
+  - vocabulaire avec SM-2 réel (révision, recherche, filtres, audio TTS, liste Finance) ;
+  - professeur texte avec bascule hors ligne et historique ;
+  - tableau de bord et progression branchés sur les données (graphiques 7/30/90/365 j) ;
+  - rappels quotidiens et report d'une heure ;
+  - export et suppression des données, consentements.
+
+## Ce qui reste (signalé dans l'app par un encart « En développement — phase N »)
+- ⏳ **Phase 2** : parcours d'accueil, test de positionnement par compétence (8 compétences), réévaluation périodique, module `core/evaluation`.
+- ⏳ **Phase 3** : génération du plan personnalisé, cours guidé avec minuterie, reprise d'un cours interrompu, `LessonProgress`.
+- 🟡 **Phase 4** : vocabulaire ✅ ; exercices de grammaire interactifs (22 exercices déjà en base, pas encore jouables) ⏳ ; listes personnalisées créées par l'utilisateur ⏳.
+- 🟡 **Phase 5** : client, contrat et repli ✅ ; backend de référence ⏳ ; évaluation de fin de séance ⏳ ; prompts du professeur ⏳.
+- ⏳ **Phase 6** : enregistrement, réécoute, reconnaissance vocale, comparaison mot à mot, conversation vocale (consentement préalable).
+- ⏳ **Phase 7** : bibliothèque audio originale (3 vitesses, plusieurs accents) et questions.
+- 🟡 **Phase 8** : 31 termes financiers et 5 scénarios ✅ ; évaluation des simulations ⏳ ; expressions supplémentaires ⏳.
+- 🟡 **Phase 9** : statistiques et graphiques ✅ ; évaluation hebdomadaire et rapport mensuel ⏳.
+- ⏳ **Phase 10** : tests instrumentés sur appareil réel, profilage, signature finale.
+
+## Limites connues
+- Aucun émulateur dans l'environnement de build : l'interface est testée avec Robolectric (JVM), pas sur un appareil physique.
+  La build release minifiée (R8) compile, mais elle n'a pas été exécutée ; un essai sur téléphone est recommandé avant publication.
+- Sans backend configuré, le professeur est scripté : il ne corrige pas et ne comprend pas vos réponses (l'app l'indique).
+- APK debug de 41 Mo (bibliothèques natives SQLCipher pour 4 architectures) ; l'AAB release fait 14 Mo, et Play Store ne livre que l'architecture du téléphone.

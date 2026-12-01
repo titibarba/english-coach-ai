@@ -1,0 +1,3 @@
+-keepattributes Signature, *Annotation*, InnerClasses, EnclosingMethod
+-keep,allowobfuscation interface com.englishcoachai.core.ai.backend.TutorBackendApi
+-keepclassmembers class com.englishcoachai.core.ai.backend.** { *** Companion; kotlinx.serialization.KSerializer serializer(...); }

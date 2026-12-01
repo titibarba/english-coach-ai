@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bulle de dialogue (le professeur) et onde sonore (la voix). Zone sûre : 66 dp centrés. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M36,34h36a8,8 0,0 1,8 8v20a8,8 0,0 1,-8 8h-22l-12,10v-10h-2a8,8 0,0 1,-8 -8v-20a8,8 0,0 1,8 -8z" />
+    <path android:fillColor="#1D4E89" android:pathData="M43,49h3v6h-3z M49,45h3v14h-3z M55,42h3v20h-3z M61,46h3v12h-3z" />
+    <path android:fillColor="#7FD5DA" android:pathData="M67,50h3v4h-3z" />
+</vector>

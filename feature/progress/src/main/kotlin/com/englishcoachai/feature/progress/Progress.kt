@@ -1,0 +1,125 @@
+package com.englishcoachai.feature.progress
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import com.englishcoachai.core.data.ChartPeriod
+import com.englishcoachai.core.data.ProgressRepository
+import com.englishcoachai.core.data.UserRepository
+import com.englishcoachai.core.designsystem.BarChart
+import com.englishcoachai.core.designsystem.EcScreen
+import com.englishcoachai.core.designsystem.LevelBadge
+import com.englishcoachai.core.designsystem.PhaseNotice
+import com.englishcoachai.core.designsystem.SectionTitle
+import com.englishcoachai.core.designsystem.bucket
+import com.englishcoachai.core.designsystem.formatDuration
+import com.englishcoachai.core.model.DailyActivity
+import com.englishcoachai.core.model.SkillLevel
+import com.englishcoachai.core.pedagogy.Consistency
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.serialization.Serializable
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import javax.inject.Inject
+
+@Serializable data object ProgressRoute
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class ProgressViewModel @Inject constructor(progress: ProgressRepository, users: UserRepository) : ViewModel() {
+    val period = MutableStateFlow(ChartPeriod.WEEK)
+    val series = period.flatMapLatest { progress.series(it) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val consistency = progress.consistency.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val skills = users.skillLevels.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+}
+
+fun NavGraphBuilder.progressScreen(openHistory: () -> Unit) {
+    composable<ProgressRoute> {
+        val vm: ProgressViewModel = hiltViewModel()
+        val period by vm.period.collectAsStateWithLifecycle()
+        val series by vm.series.collectAsStateWithLifecycle()
+        val consistency by vm.consistency.collectAsStateWithLifecycle()
+        val skills by vm.skills.collectAsStateWithLifecycle()
+        ProgressScreen(period, { vm.period.value = it }, series, consistency, skills, openHistory)
+    }
+}
+
+private val dayFmt = DateTimeFormatter.ofPattern("d MMM", Locale.CANADA_FRENCH)
+
+@Composable
+fun ProgressScreen(
+    period: ChartPeriod, onPeriod: (ChartPeriod) -> Unit, series: List<DailyActivity>, consistency: Consistency?,
+    skills: List<SkillLevel>, openHistory: () -> Unit,
+) {
+    EcScreen("Progression", actions = { IconButton(onClick = openHistory) { Icon(Icons.Outlined.History, "Historique") } }) { pad ->
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChartPeriod.entries.forEach { p -> FilterChip(p == period, { onPeriod(p) }, { Text(p.labelFr) }) }
+            }
+            val totalSec = series.sumOf { it.secondsSpent.toLong() }
+            val minutes = series.map { it.secondsSpent / 60f }
+            val grouped = when (period) { ChartPeriod.QUARTER -> bucket(minutes, 7); ChartPeriod.YEAR -> bucket(minutes, 30); else -> minutes }
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Temps d'apprentissage : ${formatDuration(totalSec)}", style = MaterialTheme.typography.titleSmall)
+                    Text(when (period) { ChartPeriod.QUARTER -> "Minutes par semaine"; ChartPeriod.YEAR -> "Minutes par mois (30 j)"; else -> "Minutes par jour" },
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    BarChart(
+                        grouped,
+                        startLabel = series.firstOrNull()?.let { LocalDate.ofEpochDay(it.epochDay).format(dayFmt) } ?: "",
+                        endLabel = "Aujourd'hui",
+                        summary = "Histogramme : ${formatDuration(totalSec)} sur ${period.labelFr}",
+                    )
+                    Text("Mots révisés : ${series.sumOf { it.wordsReviewed }} · Conversation : ${formatDuration(series.sumOf { it.conversationSeconds.toLong() })}",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            consistency?.let {
+                SectionTitle("Régularité")
+                Text("${it.daysPracticedLast7} jour(s) sur 7 · ${it.daysPracticedLast30} jour(s) sur 30 · meilleure série : ${it.longestStreak} jour(s)",
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+            SectionTitle("Niveau estimé par compétence (CECRL)")
+            skills.forEach { s ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(s.skill.labelFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    LevelBadge(s.level)
+                }
+            }
+            Text("Les niveaux proviennent uniquement de vos évaluations ; aucun niveau n'est attribué sans mesure.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PhaseNotice(2, "Test de positionnement par compétence (compréhension écrite et orale, expression écrite et orale, grammaire, vocabulaire, prononciation, fluidité).")
+            PhaseNotice(9, "Évaluation hebdomadaire, rapport mensuel et courbes de progression en conversation et en compréhension orale.")
+        }
+    }
+}
