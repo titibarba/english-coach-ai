@@ -57,13 +57,30 @@ Légende : ✅ implémenté et testé · 🟡 partiel · ⏳ à faire
   - la qualité réelle des corrections et le respect des consignes restent à vérifier après le déploiement ;
   - l'évaluation porte sur les messages écrits (la voix arrive en phase 6).
 
+## Phase 6 — Reconnaissance vocale et prononciation ✅ (vérification sur appareil réel requise)
+- ✅ Huit exercices de sons difficiles pour les francophones, chacun avec trois phrases.
+  On peut écouter le modèle à vitesse normale ou lente, s'enregistrer et réécouter sa voix (Android 13 et plus).
+- ✅ Résultat mot par mot : reconnu, compris autrement (« think » compris comme « sink »), non reconnu.
+  S'y ajoutent l'intelligibilité, le débit, le nombre de pauses et des conseils ciblés.
+  Les mots non reconnus alimentent l'historique des erreurs (catégorie Prononciation).
+- ✅ Conversation vocale avec le professeur : dictée en direct, réponses lues à une vitesse adaptée au niveau, « Répéter plus lentement ».
+- ✅ Indicateurs vocaux dans Progression (moyennes des 30 dernières lectures).
+- ✅ Consentement explicite avant d'enregistrer ; audio supprimable dans Paramètres ; base v3 avec migration testée.
+- Limites honnêtes :
+  - **non testé sur un téléphone** : le micro, le service de reconnaissance d'Android et la lecture audio ne peuvent pas tourner dans l'environnement de développement.
+    Les tests utilisent un moteur simulé qui produit de vrais fichiers WAV ; la logique d'analyse, elle, est entièrement testée ;
+  - la reconnaissance à partir du fichier (Android 13 et plus) dépend du service vocal installé.
+    S'il ne la prend pas en charge, l'app affiche une erreur claire (pas encore de bascule automatique vers le mode direct) ;
+  - l'expression orale, la prononciation et la fluidité restent auto-évaluées dans le profil CECRL : les mesures vocales sont affichées à part ;
+  - un test d'interface vocal a échoué de façon intermittente (environ 1 exécution sur 20, non reproduit ensuite).
+    Une situation de concurrence réelle a été corrigée (message dicté avant la création de la séance) et les délais d'attente des tests ont été allongés.
+
 ## Ce qui reste (signalé dans l'app par un encart « En développement — phase N »)
 - ⏳ **Phase 3** : génération du plan personnalisé, cours guidé avec minuterie, reprise d'un cours interrompu, `LessonProgress`.
 - 🟡 **Phase 4** :
   - vocabulaire ✅ ;
   - exercices de grammaire interactifs ✅ (44 exercices : choix multiple, phrase à corriger, remise en ordre) ;
   - à faire ⏳ : bibliothèque élargie (C1), listes de vocabulaire personnalisées créées par l'utilisateur, ajout de mots.
-- ⏳ **Phase 6** : enregistrement, réécoute, reconnaissance vocale, comparaison mot à mot, conversation vocale (consentement préalable).
 - ⏳ **Phase 7** : bibliothèque audio originale (3 vitesses, plusieurs accents) et questions.
 - 🟡 **Phase 8** : 31 termes financiers et 5 scénarios ✅ ; évaluation des simulations ✅ (phase 5) ; expressions et scénarios supplémentaires ⏳.
 - 🟡 **Phase 9** : statistiques et graphiques ✅ ; évaluation hebdomadaire et rapport mensuel ⏳.

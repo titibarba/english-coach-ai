@@ -16,6 +16,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Switch
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.foundation.layout.size
+import com.englishcoachai.core.designsystem.rememberSpeaker
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -44,6 +50,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.englishcoachai.core.ai.AiError
 import com.englishcoachai.core.ai.AiResult
+import com.englishcoachai.core.data.AssessmentRepository
+import com.englishcoachai.core.data.PreferencesRepository
+import com.englishcoachai.core.model.CefrLevel
+import com.englishcoachai.core.speech.SpeechEngine
+import com.englishcoachai.core.speech.SpeechEvent
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.map
 import com.englishcoachai.core.ai.Correction
 import com.englishcoachai.core.ai.SessionEvaluation
 import com.englishcoachai.core.data.ConversationRepository
@@ -57,6 +70,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -72,6 +86,9 @@ data class ChatUiState(
     val error: String? = null,
     val evaluating: Boolean = false,
     val evaluationError: String? = null,
+    val listening: Boolean = false,
+    val partial: String = "",
+    val voiceError: String? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -79,8 +96,46 @@ data class ChatUiState(
 class TutorChatViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val repo: ConversationRepository,
+    private val engine: SpeechEngine,
+    private val prefs: PreferencesRepository,
+    assessments: AssessmentRepository,
 ) : ViewModel() {
     private val route = savedState.toRoute<TutorChatRoute>()
+    val voiceMode: Boolean = route.voice
+    val voiceConsent = prefs.preferences.map<_, Boolean?> { it.voiceRecordingConsent }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Vitesse de lecture adaptée au niveau de travail : plus lente aux niveaux A. */
+    val speechRate: StateFlow<Float> = assessments.priorities.map { p ->
+        when (p?.workingLevel) {
+            CefrLevel.A1, CefrLevel.A2, null -> 0.8f
+            CefrLevel.B1 -> 0.9f
+            else -> 1.0f
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, 0.9f)
+
+    private var dictation: Job? = null
+
+    /** Dictée en direct : le texte reconnu est envoyé au professeur. Aucun audio n'est conservé. */
+    fun toggleDictation() {
+        if (_ui.value.listening) { engine.stop(); return }
+        _ui.update { it.copy(listening = true, partial = "", voiceError = null) }
+        dictation?.cancel()
+        dictation = viewModelScope.launch {
+            engine.dictate().collect { e ->
+                when (e) {
+                    is SpeechEvent.Partial -> _ui.update { it.copy(partial = e.text) }
+                    is SpeechEvent.Result -> { _ui.update { it.copy(listening = false, partial = "") }; send(e.hypotheses.first()) }
+                    is SpeechEvent.Error -> _ui.update { it.copy(listening = false, partial = "", voiceError = e.error.messageFr) }
+                    else -> Unit
+                }
+            }
+            _ui.update { it.copy(listening = false) }
+        }
+    }
+
+    fun acceptVoiceConsent() = viewModelScope.launch { prefs.setVoiceRecordingConsent(true) }
+
+    override fun onCleared() { engine.stop() }
     val mode: TutorMode = runCatching { TutorMode.valueOf(route.mode) }.getOrDefault(TutorMode.FREE)
     private val sessionId = MutableStateFlow<Long?>(route.sessionId.takeIf { it > 0 })
     private val _ui = MutableStateFlow(ChatUiState())
@@ -119,10 +174,11 @@ class TutorChatViewModel @Inject constructor(
     }
 
     fun send(text: String) {
-        val id = sessionId.value ?: return
         if (text.isBlank() || _ui.value.sending) return
         _ui.update { it.copy(sending = true, error = null) }
         viewModelScope.launch {
+            // La séance est créée de façon asynchrone à l'ouverture : on l'attend plutôt que de perdre le message.
+            val id = sessionId.filterNotNull().first()
             runCatching { repo.send(id, text) }
                 .onSuccess { r ->
                     _ui.update {
@@ -164,6 +220,7 @@ fun TutorChatScreen(
     ui: ChatUiState,
     evaluation: SessionEvaluation?,
     onEvaluate: () -> Unit,
+    voice: VoiceControls?,
     onSend: (String) -> Unit,
     onToggleCorrections: () -> Unit,
     onClearCorrections: () -> Unit,
@@ -208,6 +265,7 @@ fun TutorChatScreen(
                 AssistChip(onClick = onToggleCorrections, label = { Text("${ui.pendingCorrections.size} correction(s) à revoir") }, modifier = Modifier.padding(horizontal = 16.dp))
             }
             HorizontalDivider()
+            voice?.let { VoiceBar(it, ui, messages) }
             Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = input, onValueChange = { input = it }, modifier = Modifier.weight(1f).testTag("chat_input"),
@@ -274,6 +332,41 @@ private fun EvaluationCard(e: SessionEvaluation) {
             if (e.improvementsFr.isNotEmpty()) Text("À travailler : " + e.improvementsFr.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
             Text("Évaluation de vos messages écrits par l'IA ; la prononciation n'est pas évaluée ici.",
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Commandes de la conversation vocale (null = conversation écrite). */
+class VoiceControls(
+    val speechRate: Float,
+    val ready: Boolean,
+    val onMic: () -> Unit,
+)
+
+@Composable
+private fun VoiceBar(v: VoiceControls, ui: ChatUiState, messages: List<ConversationMessage>) {
+    val speaker = rememberSpeaker()
+    var autoRead by rememberSaveable { mutableStateOf(true) }
+    val lastTutor = messages.lastOrNull { it.role == MessageRole.TUTOR }
+    // Lit chaque nouvelle réponse du professeur, à une vitesse adaptée au niveau.
+    LaunchedEffect(lastTutor?.id, autoRead) { if (autoRead && lastTutor != null) speaker.speak(lastTutor.content, v.speechRate) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            FilledIconButton(onClick = v.onMic, enabled = v.ready && !ui.sending, modifier = Modifier.size(64.dp).testTag("voice_mic")) {
+                Icon(if (ui.listening) Icons.Filled.Stop else Icons.Filled.Mic, contentDescription = if (ui.listening) "Arrêter" else "Parler", modifier = Modifier.size(32.dp))
+            }
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(autoRead, { autoRead = it }); Text("  Lecture audio", style = MaterialTheme.typography.bodySmall)
+                }
+                TextButton(onClick = { lastTutor?.let { speaker.speak(it.content, v.speechRate * 0.85f) } }) { Text("Répéter plus lentement") }
+            }
+        }
+        when {
+            ui.listening -> Text(ui.partial.ifBlank { "Je vous écoute…" }, style = MaterialTheme.typography.bodySmall)
+            ui.voiceError != null -> Text(ui.voiceError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag("voice_error"))
         }
     }
 }

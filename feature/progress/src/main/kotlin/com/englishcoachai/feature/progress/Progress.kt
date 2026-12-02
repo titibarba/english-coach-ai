@@ -28,6 +28,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.englishcoachai.core.data.AssessmentRepository
+import com.englishcoachai.core.data.PronunciationRepository
+import com.englishcoachai.core.model.VoiceStats
 import com.englishcoachai.core.data.ChartPeriod
 import com.englishcoachai.core.model.AssessmentSummary
 import androidx.compose.material3.OutlinedButton
@@ -59,7 +61,10 @@ import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class ProgressViewModel @Inject constructor(progress: ProgressRepository, users: UserRepository, assessments: AssessmentRepository) : ViewModel() {
+class ProgressViewModel @Inject constructor(
+    progress: ProgressRepository, users: UserRepository, assessments: AssessmentRepository, pronunciation: PronunciationRepository,
+) : ViewModel() {
+    val voice = pronunciation.stats.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val history = assessments.history.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val period = MutableStateFlow(ChartPeriod.WEEK)
     val series = period.flatMapLatest { progress.series(it) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -75,7 +80,8 @@ fun NavGraphBuilder.progressScreen(openHistory: () -> Unit, openAssessment: () -
         val consistency by vm.consistency.collectAsStateWithLifecycle()
         val skills by vm.skills.collectAsStateWithLifecycle()
         val history by vm.history.collectAsStateWithLifecycle()
-        ProgressScreen(period, { vm.period.value = it }, series, consistency, skills, history, openHistory, openAssessment)
+        val voice by vm.voice.collectAsStateWithLifecycle()
+        ProgressScreen(period, { vm.period.value = it }, series, consistency, skills, history, voice, openHistory, openAssessment)
     }
 }
 
@@ -84,7 +90,7 @@ private val dayFmt = DateTimeFormatter.ofPattern("d MMM", Locale.CANADA_FRENCH)
 @Composable
 fun ProgressScreen(
     period: ChartPeriod, onPeriod: (ChartPeriod) -> Unit, series: List<DailyActivity>, consistency: Consistency?,
-    skills: List<SkillLevel>, history: List<AssessmentSummary>, openHistory: () -> Unit, openAssessment: () -> Unit,
+    skills: List<SkillLevel>, history: List<AssessmentSummary>, voice: VoiceStats?, openHistory: () -> Unit, openAssessment: () -> Unit,
 ) {
     EcScreen("Progression", actions = { IconButton(onClick = openHistory) { Icon(Icons.Outlined.History, "Historique") } }) { pad ->
         Column(Modifier.verticalScroll(rememberScrollState()).padding(pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -126,8 +132,17 @@ fun ProgressScreen(
             }
             Text("Les niveaux proviennent uniquement de vos évaluations ; aucun niveau n'est attribué sans mesure.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("L'expression orale, la prononciation et la fluidité sont auto-évaluées jusqu'à leur mesure vocale (phase 6).",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SectionTitle("Indicateurs vocaux mesurés")
+            if (voice == null || voice.attempts == 0) {
+                Text("Faites quelques exercices de prononciation pour mesurer votre intelligibilité et votre débit.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                Text("Sur vos ${voice.attempts} dernières lectures : intelligibilité ${voice.averageMatch?.let { "${(it * 100).toInt()} %" } ?: "—"} · " +
+                    "débit ${voice.averageWordsPerMinute?.let { "${it.toInt()} mots/min" } ?: "—"} · pauses ${voice.averagePauses?.let { "%.1f".format(it) } ?: "—"}",
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+            Text("Ces mesures (mots reconnus, débit, pauses) ne sont pas converties en niveau CECRL : l'expression orale, la prononciation " +
+                "et la fluidité restent auto-évaluées dans votre profil.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedButton(onClick = openAssessment, modifier = Modifier.fillMaxWidth()) {
                 Text(if (history.isEmpty()) "Passer le test de positionnement" else "Refaire l'évaluation")
             }

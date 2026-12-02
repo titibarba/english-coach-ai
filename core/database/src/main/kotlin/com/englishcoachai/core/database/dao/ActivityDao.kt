@@ -78,6 +78,8 @@ interface ActivityDao {
     @Insert suspend fun insertPronunciation(a: PronunciationAttemptEntity): Long
     @Query("SELECT * FROM pronunciation_attempt WHERE userId = :userId ORDER BY createdAt DESC")
     suspend fun pronunciationAttempts(userId: Long): List<PronunciationAttemptEntity>
+    @Query("SELECT * FROM pronunciation_attempt WHERE userId = :userId ORDER BY createdAt DESC LIMIT :limit")
+    fun observePronunciationAttempts(userId: Long, limit: Int): Flow<List<PronunciationAttemptEntity>>
 
     // Erreurs
     @Query("SELECT * FROM user_mistake WHERE userId = :userId AND original = :original")

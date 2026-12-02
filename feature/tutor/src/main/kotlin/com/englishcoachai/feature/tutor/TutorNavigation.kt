@@ -1,6 +1,19 @@
 package com.englishcoachai.feature.tutor
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.englishcoachai.core.designsystem.NavCard
+import com.englishcoachai.core.designsystem.VoiceConsentDialog
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -28,7 +41,7 @@ import kotlinx.serialization.Serializable
 import javax.inject.Inject
 
 @Serializable data object TutorRoute
-@Serializable data class TutorChatRoute(val mode: String, val scenarioId: Long = -1, val sessionId: Long = -1)
+@Serializable data class TutorChatRoute(val mode: String, val scenarioId: Long = -1, val sessionId: Long = -1, val voice: Boolean = false)
 @Serializable data object VoiceConversationRoute
 
 fun NavGraphBuilder.tutorScreens(
@@ -43,33 +56,40 @@ fun NavGraphBuilder.tutorScreens(
         val messages by vm.messages.collectAsStateWithLifecycle()
         val ui by vm.ui.collectAsStateWithLifecycle()
         val evaluation by vm.evaluation.collectAsStateWithLifecycle()
-        TutorChatScreen(vm.mode.labelFr, messages, ui, evaluation, vm::evaluate, vm::send, vm::toggleCorrections, vm::clearCorrections, onBack)
+        val rate by vm.speechRate.collectAsStateWithLifecycle()
+        val consent by vm.voiceConsent.collectAsStateWithLifecycle()
+        val context = LocalContext.current
+        var askConsent by rememberSaveable { mutableStateOf(false) }
+        val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) vm.toggleDictation() }
+        val voice = if (!vm.voiceMode) null else VoiceControls(rate, ready = consent != null) {
+            when {
+                consent == null -> Unit
+                consent == false -> askConsent = true
+                ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ->
+                    permission.launch(Manifest.permission.RECORD_AUDIO)
+                else -> vm.toggleDictation()
+            }
+        }
+        TutorChatScreen(vm.mode.labelFr, messages, ui, evaluation, vm::evaluate, voice, vm::send, vm::toggleCorrections, vm::clearCorrections, onBack)
+        if (askConsent) VoiceConsentDialog(onAccept = { askConsent = false; vm.acceptVoiceConsent() }, onDismiss = { askConsent = false })
     }
     composable<VoiceConversationRoute> {
-        val vm: VoiceViewModel = hiltViewModel()
-        val consent by vm.consent.collectAsStateWithLifecycle()
-        VoiceConversationScreen(consent, openSettings, { openChat(TutorChatRoute(TutorMode.FREE.name)) }, onBack)
+        VoiceConversationScreen({ mode -> openChat(TutorChatRoute(mode.name, voice = true)) }, onBack)
     }
-}
-
-@HiltViewModel
-class VoiceViewModel @Inject constructor(prefs: PreferencesRepository) : ViewModel() {
-    val consent = prefs.preferences.map { it.voiceRecordingConsent }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 }
 
 @Composable
-fun VoiceConversationScreen(consent: Boolean, openSettings: () -> Unit, openText: () -> Unit, onBack: () -> Unit) {
+fun VoiceConversationScreen(openVoiceChat: (TutorMode) -> Unit, onBack: () -> Unit) {
     EcScreen("Conversation vocale", onBack = onBack) { pad ->
-        Column(Modifier.padding(pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Parlez avec votre professeur : reconnaissance vocale en anglais nord-américain, réponse lue à voix haute, vitesse adaptée à votre niveau.",
-                style = MaterialTheme.typography.bodyMedium)
-            PhaseNotice(6, "Enregistrement, transcription et synthèse vocale de la conversation. En attendant, utilisez la conversation écrite.")
-            Text(
-                if (consent) "Consentement à l'enregistrement vocal : accordé." else "Consentement à l'enregistrement vocal : non accordé. Il sera demandé avant tout enregistrement.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Button(onClick = openText) { Text("Conversation écrite") }
-            if (!consent) Button(onClick = openSettings) { Text("Gérer mes consentements") }
+        LazyColumn(contentPadding = pad, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item {
+                Text("Parlez avec votre professeur : touchez le micro, répondez en anglais ; ses réponses sont lues à voix haute, " +
+                    "plus lentement aux niveaux débutants. Votre message est transcrit par la reconnaissance vocale d'Android ; aucun audio n'est conservé.",
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+            items(TutorMode.entries.filter { it != TutorMode.LISTENING }, key = { it.name }) { m ->
+                NavCard(m.labelFr, m.description, m.icon(), { openVoiceChat(m) })
+            }
         }
     }
 }

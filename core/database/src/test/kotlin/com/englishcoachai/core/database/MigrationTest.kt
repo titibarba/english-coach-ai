@@ -39,6 +39,23 @@ class MigrationTest {
         db.close()
     }
 
+    @Test fun migrate2To3KeepsPronunciationAttempts() {
+        helper.createDatabase(name, 2).apply {
+            execSQL("INSERT INTO user_profile (id, displayName, nativeLanguage, region, occupation, sector, dailyGoalMinutes, daysPerWeek, createdAt, updatedAt) VALUES (1, 'T', 'fr-CA', 'QC', '', '', 30, 5, 0, 0)")
+            execSQL("INSERT INTO pronunciation_attempt (userId, targetText, transcript, audioPath, wordMatchRatio, missedWordsJson, recognizerConfidence, createdAt) VALUES (1, 'Hello', 'hello', NULL, 1.0, '[]', NULL, 5)")
+            close()
+        }
+        helper.runMigrationsAndValidate(name, 3, true, Migrations.MIGRATION_2_3).close()
+        val db = Room.databaseBuilder(ApplicationProvider.getApplicationContext(), EnglishCoachDatabase::class.java, name)
+            .addMigrations(*Migrations.ALL).allowMainThreadQueries().build()
+        runBlocking {
+            val a = db.activityDao().pronunciationAttempts(1).single()
+            assertEquals("Hello", a.targetText)
+            assertEquals(null, a.wordsPerMinute)
+        }
+        db.close()
+    }
+
     @Test fun everyVersionHasAMigrationPath() {
         // Garde-fou : toute montée de VERSION doit fournir une migration depuis chaque version précédente.
         val covered = Migrations.ALL.map { it.startVersion to it.endVersion }.toSet()

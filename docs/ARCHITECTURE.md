@@ -22,6 +22,7 @@ core/datastore            Préférences et consentements
 core/ai                   Abstraction IA : fournisseur backend, fournisseur hors ligne, limiteur, suivi d'usage
 core/data                 Dépôts (seule API vue par l'UI), contenu initial, confidentialité (export/suppression)
 core/notifications        Rappel quotidien WorkManager, report « Plus tard »
+core/speech               Micro, reconnaissance vocale Android (en-CA), enregistrement WAV, réécoute
 
 feature/*                 Un module par domaine d'écran : dashboard, program, lesson, tutor (+ vocal),
                           pronunciation, listening, grammar, vocabulary, finance, simulation, history,
@@ -44,7 +45,7 @@ IA = `core/ai` ; stockage = `database` + `datastore`.
 Les écrans observent des `Flow` Room : toute écriture (révision, conversation) met à jour le tableau de bord
 et les statistiques sans rafraîchissement manuel.
 
-## Base de données (version 2, schémas exportés dans `core/database/schemas`)
+## Base de données (version 3, schémas exportés dans `core/database/schemas`)
 Les 17 entités demandées, plus 2 tables pour les listes de vocabulaire personnalisées :
 
 | Table | Rôle |
@@ -115,6 +116,25 @@ Résultat : niveaux par compétence et méthode, priorités (3 compétences les 
 **Adaptation aux erreurs** : un exercice raté crée une `user_mistake` (source EXERCISE). `ExerciseSelector` fait revenir
 les exercices et thèmes ratés dans les leçons suivantes, jusqu'à ce qu'une bonne réponse résolve l'erreur.
 
+## Voix et prononciation (phase 6)
+- **`SpeechEngine`** (`core/speech`) est l'interface ; `AndroidSpeechEngine` en est l'implémentation.
+  - Sur Android 13 et plus, la capture se fait par `AudioRecord` (PCM 16 kHz) avec arrêt automatique après 1,2 s de silence.
+    Le WAV est conservé pour la réécoute, puis transcrit par le service vocal d'Android à partir du fichier (`EXTRA_AUDIO_SOURCE`).
+  - Avant Android 13, la reconnaissance se fait en direct, sans réécoute.
+  - La langue est `en-CA`, avec traitement sur l'appareil privilégié (`EXTRA_PREFER_OFFLINE`).
+- **`PronunciationAnalyzer`** (`core/pedagogy`, pur) aligne la phrase cible et la transcription par distance d'édition.
+  Il garde la meilleure hypothèse du moteur et classe chaque mot (reconnu, compris autrement, non reconnu).
+- **`AudioAnalyzer`** (pur) détecte la parole par l'énergie, avec un seuil adapté au bruit de fond.
+  Il en tire la durée de parole, le débit (mots par minute) et les pauses de plus de 400 ms.
+- **Trois mesures distinctes**, jamais converties en niveau CECRL :
+  1. l'intelligibilité, c'est-à-dire la part des mots reconnus par le moteur ;
+  2. la fluidité (débit et pauses) ;
+  3. les mots à retravailler, avec des conseils sur les sons difficiles.
+  Le moteur Android ne fournit pas de score par phonème : l'application ne prétend donc pas mesurer l'accent.
+- **Consentement explicite avant le premier enregistrement.** Sans consentement, l'audio est supprimé aussitôt et seules les mesures sont gardées.
+  La dictée de la conversation vocale ne conserve aucun audio.
+- **Lecture des réponses du professeur** : vitesse 0,8 aux niveaux A, 0,9 en B1, 1,0 au-delà ; bouton « Répéter plus lentement ».
+
 ## Professeur IA
 `TutorGateway` est le point d'entrée unique :
 1. sans serveur configuré, sans consentement ou au-delà de la limite locale (20 requêtes/min) → professeur **hors ligne** scripté ;
@@ -133,7 +153,7 @@ Ni nom, ni courriel, ni identifiant. Corrections : accumulées et présentées e
 - Export JSON complet, suppression des conversations, suppression des enregistrements audio.
 - Journalisation HTTP en debug seulement, sans contenu.
 
-## Tests (101)
+## Tests (114)
 pedagogy 15 (SM-2, séances, régularité) · database 6 · datastore 1 · ai 5 (backend simulé MockWebServer, erreurs, hors ligne,
 limiteur) · data 6 (contenu, révisions, conversation hors ligne, HTTPS, export/suppression) · notifications 3 ·
 evaluation 11 (banque, seuils, arrêt anticipé, hasard, plafonnement, absence de niveau global) · database +2 (migration v1 → v2) ·

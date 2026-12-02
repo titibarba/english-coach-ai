@@ -22,6 +22,6 @@ dependencies {
 }
 
 // Le schéma Room est exporté par KSP ; les tests de migration le lisent comme ressource de test.
-tasks.matching { it.name.startsWith("merge") && it.name.endsWith("UnitTestAssets") }.configureEach {
-    dependsOn(tasks.matching { it.name.startsWith("ksp") && it.name.endsWith("Kotlin") && !it.name.contains("Test") })
+tasks.matching { it.name.contains("UnitTestAssets") || it.name.contains("UnitTestResources") || it.name.startsWith("test") }.configureEach {
+    if (name != "test") dependsOn(tasks.matching { it.name.startsWith("ksp") && it.name.endsWith("Kotlin") && !it.name.contains("Test") })
 }

@@ -47,7 +47,7 @@ abstract class EnglishCoachDatabase : RoomDatabase() {
     abstract fun activityDao(): ActivityDao
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         const val NAME = "english_coach.db"
     }
 }
@@ -65,5 +65,15 @@ object Migrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
+    /** v2 → v3 : mesures de fluidité des tentatives de prononciation. */
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE pronunciation_attempt ADD COLUMN durationMs INTEGER")
+            db.execSQL("ALTER TABLE pronunciation_attempt ADD COLUMN wordsPerMinute REAL")
+            db.execSQL("ALTER TABLE pronunciation_attempt ADD COLUMN pauseCount INTEGER")
+            db.execSQL("ALTER TABLE pronunciation_attempt ADD COLUMN drillCode TEXT")
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 }

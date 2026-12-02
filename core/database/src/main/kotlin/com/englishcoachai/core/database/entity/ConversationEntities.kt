@@ -59,4 +59,9 @@ data class PronunciationAttemptEntity(
     /** Confiance renvoyée par le moteur, si disponible. */
     val recognizerConfidence: Float? = null,
     val createdAt: Long,
+    // Ajoutés en v3 : mesures de fluidité calculées sur l'enregistrement (null si non mesurables).
+    val durationMs: Long? = null,
+    val wordsPerMinute: Float? = null,
+    val pauseCount: Int? = null,
+    val drillCode: String? = null,
 )

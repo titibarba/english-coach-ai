@@ -69,7 +69,8 @@ import com.englishcoachai.feature.program.programScreen
 import com.englishcoachai.feature.progress.ProgressRoute
 import com.englishcoachai.feature.progress.progressScreen
 import com.englishcoachai.feature.pronunciation.PronunciationRoute
-import com.englishcoachai.feature.pronunciation.pronunciationScreen
+import com.englishcoachai.feature.pronunciation.pronunciationScreens
+import com.englishcoachai.feature.pronunciation.DrillRoute
 import com.englishcoachai.feature.settings.SettingsRoute
 import com.englishcoachai.feature.settings.settingsScreen
 import com.englishcoachai.feature.simulation.SimulationRoute
@@ -167,7 +168,7 @@ fun AppNavHost(nav: NavHostController, startWithOnboarding: Boolean) {
             onBack = back,
         )
         composable<PracticeRoute> { PracticeHub(nav) }
-        pronunciationScreen(back)
+        pronunciationScreens(back) { code -> nav.navigate(DrillRoute(code)) }
         listeningScreen(back) { nav.navigate(TutorChatRoute(TutorMode.LISTENING.name)) }
         grammarScreen(back) { topic -> nav.navigate(GrammarPracticeRoute(topic)) }
         vocabularyScreens(back) { category -> nav.navigate(VocabularyReviewRoute(category?.name)) }

@@ -15,8 +15,8 @@ android {
     namespace = "com.englishcoachai.app"
     defaultConfig {
         applicationId = "com.englishcoachai.app"
-        versionCode = 4
-        versionName = "0.5.0-phase5"
+        versionCode = 5
+        versionName = "0.6.0-phase6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
     }
@@ -42,7 +42,7 @@ android {
 }
 
 dependencies {
-    listOf("model", "common", "pedagogy", "evaluation", "designsystem", "database", "datastore", "data", "ai", "notifications")
+    listOf("model", "common", "pedagogy", "evaluation", "speech", "designsystem", "database", "datastore", "data", "ai", "notifications")
         .forEach { implementation(project(":core:$it")) }
     listOf("dashboard", "program", "lesson", "tutor", "pronunciation", "listening", "grammar", "vocabulary",
         "finance", "simulation", "history", "progress", "settings", "onboarding", "assessment").forEach { implementation(project(":feature:$it")) }

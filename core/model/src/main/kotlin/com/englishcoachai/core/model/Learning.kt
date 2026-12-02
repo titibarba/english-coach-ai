@@ -143,3 +143,18 @@ data class GrammarExercise(
     val answer: String,
     val explanationFr: String,
 )
+
+/** Indicateurs vocaux mesurés (jamais convertis en niveau CECRL). */
+data class VoiceStats(
+    val attempts: Int,
+    /** Intelligibilité moyenne : part des mots reconnus par le moteur (0 à 1). */
+    val averageMatch: Float?,
+    val averageWordsPerMinute: Float?,
+    val averagePauses: Float?,
+    val wordsToWork: List<String>,
+)
+
+data class PronunciationAttemptSummary(
+    val id: Long, val targetText: String, val transcript: String, val matchRatio: Float,
+    val missedWords: List<String>, val wordsPerMinute: Float?, val pauseCount: Int?, val audioPath: String?, val createdAtMillis: Long,
+)
