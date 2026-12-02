@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -121,9 +122,11 @@ fun ReviewScreen(s: ReviewUiState, onReveal: () -> Unit, onGrade: (RecallQuality
                     if (!s.revealed) Button(onClick = onReveal, modifier = Modifier.fillMaxWidth()) { Text("Afficher la réponse") }
                     else {
                         Text("Dans quelle mesure vous en souveniez-vous ?", style = MaterialTheme.typography.bodyMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            RecallQuality.entries.forEach { q ->
-                                OutlinedButton(onClick = { onGrade(q) }, modifier = Modifier.weight(1f)) { Text(q.labelFr, maxLines = 1) }
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            RecallQuality.entries.chunked(2).forEach { pair ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    pair.forEach { q -> OutlinedButton(onClick = { onGrade(q) }, modifier = Modifier.weight(1f).testTag("grade_${q.name}")) { Text(q.labelFr, maxLines = 1) } }
+                                }
                             }
                         }
                     }

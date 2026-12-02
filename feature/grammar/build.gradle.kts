@@ -3,3 +3,4 @@ android { namespace = "com.englishcoachai.feature.grammar" }
 dependencies {
 
 }
+dependencies { implementation(project(":core:pedagogy")) }

@@ -85,6 +85,9 @@ interface ActivityDao {
     @Update suspend fun updateMistake(m: UserMistakeEntity)
     @Query("SELECT * FROM user_mistake WHERE userId = :userId AND resolved = 0 ORDER BY occurrences DESC, lastSeenAt DESC LIMIT :limit")
     fun observeRecurringMistakes(userId: Long, limit: Int): Flow<List<UserMistakeEntity>>
+    @Query("UPDATE user_mistake SET resolved = 1 WHERE userId = :userId AND source = 'EXERCISE' AND sourceId = :exerciseId")
+    suspend fun resolveExerciseMistakes(userId: Long, exerciseId: Long)
+
     @Query("SELECT * FROM user_mistake WHERE userId = :userId ORDER BY lastSeenAt")
     suspend fun allMistakes(userId: Long): List<UserMistakeEntity>
 

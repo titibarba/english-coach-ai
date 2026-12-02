@@ -59,7 +59,9 @@ import com.englishcoachai.feature.grammar.grammarScreen
 import com.englishcoachai.feature.history.HistoryRoute
 import com.englishcoachai.feature.history.historyScreen
 import com.englishcoachai.feature.lesson.LessonRoute
-import com.englishcoachai.feature.lesson.lessonScreen
+import com.englishcoachai.feature.lesson.lessonScreens
+import com.englishcoachai.feature.lesson.LessonRunRoute
+import com.englishcoachai.feature.grammar.GrammarPracticeRoute
 import com.englishcoachai.feature.listening.ListeningRoute
 import com.englishcoachai.feature.listening.listeningScreen
 import com.englishcoachai.feature.program.ProgramRoute
@@ -151,16 +153,13 @@ fun AppNavHost(nav: NavHostController, startWithOnboarding: Boolean) {
                 openAssessment = { nav.navigate(AssessmentRoute) },
             )
         )
-        programScreen(openAssessment = { nav.navigate(AssessmentRoute) })
-        lessonScreen(back) { segment ->
-            when (segment) {
-                SegmentType.VOCABULARY -> nav.navigate(VocabularyReviewRoute())
-                SegmentType.CONVERSATION -> nav.navigate(TutorChatRoute(TutorMode.EVERYDAY.name))
-                SegmentType.GRAMMAR -> nav.navigate(GrammarRoute)
-                SegmentType.PROFESSIONAL -> nav.navigate(SimulationRoute)
-                SegmentType.REVIEW -> nav.navigate(HistoryRoute)
-            }
-        }
+        programScreen(openAssessment = { nav.navigate(AssessmentRoute) }, openLesson = { id -> nav.navigate(LessonRunRoute(id)) })
+        lessonScreens(
+            onBack = back,
+            openRun = { id -> nav.navigate(LessonRunRoute(id)) },
+            openChat = { mode, scenarioId -> nav.navigate(TutorChatRoute(mode, scenarioId = scenarioId)) },
+            openAssessment = { nav.navigate(AssessmentRoute) },
+        )
         tutorScreens(
             openChat = { nav.navigate(it) },
             openVoice = { nav.navigate(VoiceConversationRoute) },
@@ -170,7 +169,7 @@ fun AppNavHost(nav: NavHostController, startWithOnboarding: Boolean) {
         composable<PracticeRoute> { PracticeHub(nav) }
         pronunciationScreen(back)
         listeningScreen(back) { nav.navigate(TutorChatRoute(TutorMode.LISTENING.name)) }
-        grammarScreen(back)
+        grammarScreen(back) { topic -> nav.navigate(GrammarPracticeRoute(topic)) }
         vocabularyScreens(back) { category -> nav.navigate(VocabularyReviewRoute(category?.name)) }
         financeScreen(back, openReview = { nav.navigate(VocabularyReviewRoute(VocabularyCategory.FINANCE.name)) }, openSimulations = { nav.navigate(SimulationRoute) })
         simulationScreen(back) { s -> nav.navigate(TutorChatRoute(s.mode.name, scenarioId = s.id)) }

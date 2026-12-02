@@ -12,7 +12,8 @@ app                      Application, MainActivity, NavHost, navigation adaptati
 build-logic/convention   Plugins Gradle partagés (android.library, compose, feature, hilt, jvm)
 
 core/model         (JVM)  Modèles de domaine purs : CECRL, compétences, modes, vocabulaire, erreurs…
-core/pedagogy      (JVM)  Logique pédagogique pure : SM-2, générateur de séance, trame 12 semaines, régularité
+core/pedagogy      (JVM)  Logique pédagogique pure : SM-2, séances, trame et générateur du plan de 12 semaines,
+                          sélection adaptative des exercices, vérification des réponses, régularité
 core/evaluation    (JVM)  Moteur d'évaluation : banque du test de positionnement, notation par compétence
 core/common               Dispatchers, portée applicative, horloge injectable
 core/designsystem         Thème clair/sombre, composants, graphique, synthèse vocale de l'appareil
@@ -67,8 +68,8 @@ Clés étrangères avec `CASCADE` ou `SET NULL`, index sur toutes les colonnes d
 Migrations : `Migrations.ALL`. La v1 → v2 ajoute `language_level.method` et est vérifiée par `MigrationTest`
 (schéma v1 réel, données conservées). Règle du projet : aucune migration destructive, et un test par montée de version.
 
-Contenu initial (`core/data/src/main/assets/seed`) : 51 entrées de vocabulaire (31 finance, 10 professionnel,
-10 quotidien), 5 scénarios, 22 exercices de grammaire. Le chargement est idempotent et n'écrase jamais la progression.
+Contenu initial (`core/data/src/main/assets/seed`, version 2) : 51 entrées de vocabulaire (31 finance, 10 professionnel,
+10 quotidien), 5 scénarios, 44 exercices de grammaire (4 par thème, A1 à B2). Le chargement est idempotent et n'écrase jamais la progression.
 
 ## Test de positionnement (phase 2)
 Module `core/evaluation`, en Kotlin pur. Il contient 70 questions originales et 30 énoncés « Je peux… », de A1 à C1.
@@ -92,6 +93,28 @@ Règles anti-surévaluation (toutes testées) :
 Résultat : niveaux par compétence et méthode, priorités (3 compétences les plus faibles), points de grammaire
 à revoir, nouveau plan actif (l'ancien est archivé). Une réévaluation est proposée après 28 jours, et l'historique est conservé.
 
+## Moteur pédagogique et cours guidé (phase 3)
+`PlanGenerator` transforme la trame en leçons quotidiennes (12 semaines × jours/semaine du profil). Il est déterministe.
+- **Contenu concret de chaque leçon** : catégorie de vocabulaire, mode de conversation, thème de grammaire,
+  scénario professionnel, bilan.
+- **Personnalisation** :
+  - niveau de contenu = niveau de travail, un cran plus haut en seconde moitié (plafonné à C1) ;
+  - thèmes de grammaire faibles un jour sur deux ;
+  - écoute active un jour sur deux si la compréhension orale est prioritaire.
+- **Évolution du plan** :
+  - le plan est créé à la demande (plan par défaut sans évaluation) ;
+  - une réévaluation crée un nouveau plan qui reprend à la semaine atteinte ;
+  - « Prolonger de 4 semaines » ajoute des semaines ciblées sur la compétence la plus faible.
+
+`LessonRunViewModel` enchaîne les étapes retenues pour la durée choisie (10, 15, 30 ou 45 min).
+- **Minuterie** indicative, sans pénalité.
+- **Reprise** : `lesson_progress.currentStepIndex` est enregistré à chaque étape ; un cours interrompu reprend à l'étape en cours.
+- **Temps de pratique** : l'étape ajoute seulement le temps qui n'a pas déjà été compté par ses activités
+  (cartes, exercices, conversation), pour éviter le double comptage.
+
+**Adaptation aux erreurs** : un exercice raté crée une `user_mistake` (source EXERCISE). `ExerciseSelector` fait revenir
+les exercices et thèmes ratés dans les leçons suivantes, jusqu'à ce qu'une bonne réponse résolve l'erreur.
+
 ## Professeur IA
 `TutorGateway` est le point d'entrée unique :
 1. sans serveur configuré, sans consentement ou au-delà de la limite locale (20 requêtes/min) → professeur **hors ligne** scripté ;
@@ -109,9 +132,11 @@ Ni nom, ni courriel, ni identifiant. Corrections : accumulées et présentées e
 - Export JSON complet, suppression des conversations, suppression des enregistrements audio.
 - Journalisation HTTP en debug seulement, sans contenu.
 
-## Tests (65)
+## Tests (81)
 pedagogy 15 (SM-2, séances, régularité) · database 6 · datastore 1 · ai 5 (backend simulé MockWebServer, erreurs, hors ligne,
 limiteur) · data 6 (contenu, révisions, conversation hors ligne, HTTPS, export/suppression) · notifications 3 ·
 evaluation 11 (banque, seuils, arrêt anticipé, hasard, plafonnement, absence de niveau global) · database +2 (migration v1 → v2) ·
 data +2 (accueil, enregistrement de l'évaluation, réévaluation) ·
-app 14 (navigation de bout en bout avec Hilt, accueil et test complet, 4 formats d'écran, mode sombre, captures).
+pedagogy +9 (génération du plan, personnalisation, reprise, prolongation, vérification, sélection) ·
+data +5 (plan par défaut, reprise, temps sans double comptage, régénération après réévaluation, erreurs résolues) ·
+app 16 (navigation, accueil et test complet, cours guidé complet avec interruption et reprise, 4 formats d'écran, captures).

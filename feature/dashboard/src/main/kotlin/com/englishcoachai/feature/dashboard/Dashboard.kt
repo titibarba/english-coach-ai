@@ -39,6 +39,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.englishcoachai.core.data.AssessmentRepository
+import com.englishcoachai.core.data.LessonRepository
+import com.englishcoachai.core.model.LessonStatus
+import com.englishcoachai.core.model.LessonSummary
+import kotlinx.coroutines.launch
 import com.englishcoachai.core.data.PreferencesRepository
 import com.englishcoachai.core.data.ProgressRepository
 import com.englishcoachai.core.data.UserRepository
@@ -67,17 +71,20 @@ data class DashboardUiState(
     val sessionMinutes: Int = 30,
     val hasPlacement: Boolean = true,
     val reassessmentDue: Boolean = false,
+    val nextLesson: LessonSummary? = null,
 )
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     users: UserRepository, progress: ProgressRepository, prefs: PreferencesRepository, assessments: AssessmentRepository,
+    lessons: LessonRepository,
 ) : ViewModel() {
+    init { viewModelScope.launch { lessons.ensureLessons() } }
     private val base = combine(users.profile, progress.dashboardStats, progress.consistency, prefs.preferences) { p, s, c, pr ->
         DashboardUiState(p?.displayName.orEmpty(), s, c, p?.dailyGoalMinutes ?: 30, pr.sessionMinutes)
     }
-    val state: StateFlow<DashboardUiState> = combine(base, assessments.priorities, assessments.reassessmentDue) { b, pri, due ->
-        b.copy(hasPlacement = pri != null, reassessmentDue = due)
+    val state: StateFlow<DashboardUiState> = combine(base, assessments.history, assessments.reassessmentDue, lessons.nextLesson) { b, hist, due, next ->
+        b.copy(hasPlacement = hist.isNotEmpty(), reassessmentDue = due, nextLesson = next)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
 }
 
@@ -110,8 +117,12 @@ fun DashboardScreen(state: DashboardUiState, a: DashboardActions) {
                     Text("Objectif du jour", style = MaterialTheme.typography.labelLarge)
                     Text("$todayMin / ${state.dailyGoalMinutes} min", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     LinearProgressIndicator(progress = { (todayMin / state.dailyGoalMinutes.toFloat()).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+                    state.nextLesson?.let { l ->
+                        Text("Semaine ${l.week} · Jour ${l.day} — ${l.title.substringAfter(" — ")}", style = MaterialTheme.typography.bodyMedium)
+                    }
                     Button(onClick = a.openLesson, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Filled.PlayArrow, null); Text("  Cours du jour (${state.sessionMinutes} min)")
+                        Icon(Icons.Filled.PlayArrow, null)
+                        Text(if (state.nextLesson?.status == LessonStatus.IN_PROGRESS) "  Reprendre le cours" else "  Cours du jour (${state.sessionMinutes} min)")
                     }
                 }
             }

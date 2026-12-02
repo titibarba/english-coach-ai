@@ -76,7 +76,7 @@ class ContentSeeder @Inject constructor(
         context.assets.open(path).bufferedReader().use { json.decodeFromString<T>(it.readText()) }
 
     companion object {
-        const val CONTENT_VERSION = 1
+        const val CONTENT_VERSION = 2
         const val FINANCE_LIST = "Finance and Mortgage Vocabulary"
     }
 }

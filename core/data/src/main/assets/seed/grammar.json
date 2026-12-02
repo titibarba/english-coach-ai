@@ -1,24 +1,589 @@
 [
-{"code":"PS1","topic":"Present simple","level":"A1","type":"MULTIPLE_CHOICE","prompt":"She ___ at a bank in Laval.","options":["work","works","working"],"answer":"works","fr":"À la 3e personne du singulier (he/she/it), on ajoute -s au verbe au present simple."},
-{"code":"PS2","topic":"Present simple","level":"A2","type":"MULTIPLE_CHOICE","prompt":"___ you usually work on Saturdays?","options":["Are","Do","Does"],"answer":"Do","fr":"Les questions au present simple utilisent l'auxiliaire do/does ; « you » prend « do »."},
-{"code":"PC1","topic":"Present continuous","level":"A2","type":"MULTIPLE_CHOICE","prompt":"I can't talk right now, I ___ with a client.","options":["meet","am meeting","meets"],"answer":"am meeting","fr":"Action en cours au moment présent : be + verbe en -ing."},
-{"code":"PC2","topic":"Present continuous","level":"B1","type":"CORRECT_SENTENCE","prompt":"I am knowing the answer.","options":[],"answer":"I know the answer.","fr":"Les verbes d'état (know, understand, want) ne s'emploient normalement pas à la forme continue."},
-{"code":"PA1","topic":"Past simple","level":"A2","type":"MULTIPLE_CHOICE","prompt":"We ___ the file to the lender yesterday.","options":["send","sent","have sent"],"answer":"sent","fr":"Avec un moment passé précis (yesterday), on utilise le past simple. « send » est irrégulier : sent."},
-{"code":"PA2","topic":"Past simple","level":"B1","type":"MULTIPLE_CHOICE","prompt":"___ you call the client last week?","options":["Did","Do","Have"],"answer":"Did","fr":"Question au past simple : did + verbe à la base."},
-{"code":"PP1","topic":"Present perfect","level":"B1","type":"MULTIPLE_CHOICE","prompt":"I ___ in mortgage financing for ten years.","options":["work","worked","have worked"],"answer":"have worked","fr":"Une situation commencée dans le passé et toujours vraie : present perfect avec « for ». Calque fréquent du français « je travaille depuis dix ans »."},
-{"code":"PP2","topic":"Present perfect","level":"B1","type":"CORRECT_SENTENCE","prompt":"I have finished the report yesterday.","options":[],"answer":"I finished the report yesterday.","fr":"On n'utilise pas le present perfect avec un moment passé terminé et précis (yesterday, last week)."},
-{"code":"FU1","topic":"Future forms","level":"A2","type":"MULTIPLE_CHOICE","prompt":"Don't worry, I ___ send you the documents today.","options":["will","am","going"],"answer":"will","fr":"« will » exprime une promesse ou une décision prise sur le moment."},
-{"code":"FU2","topic":"Future forms","level":"B1","type":"MULTIPLE_CHOICE","prompt":"We ___ meet the notary on Friday at 10. It's booked.","options":["will maybe","are going to","going"],"answer":"are going to","fr":"Pour un projet déjà planifié, on préfère « be going to » ou le present continuous."},
-{"code":"CO1","topic":"Conditionals","level":"B1","type":"MULTIPLE_CHOICE","prompt":"If rates ___, your payment will increase.","options":["will rise","rise","rose"],"answer":"rise","fr":"Premier conditionnel : if + present simple, will + verbe. Pas de « will » après « if »."},
-{"code":"CO2","topic":"Conditionals","level":"B2","type":"MULTIPLE_CHOICE","prompt":"If I ___ you, I would lock in the rate.","options":["am","was","were"],"answer":"were","fr":"Deuxième conditionnel pour un conseil : « If I were you, I would... »."},
-{"code":"MO1","topic":"Modal verbs","level":"B1","type":"MULTIPLE_CHOICE","prompt":"You ___ provide two recent pay stubs. It's mandatory.","options":["must","might","could"],"answer":"must","fr":"« must » exprime une obligation ; « might » et « could » expriment une possibilité."},
-{"code":"MO2","topic":"Modal verbs","level":"B2","type":"MULTIPLE_CHOICE","prompt":"You ___ want to consider a shorter amortization.","options":["should to","might","must to"],"answer":"might","fr":"« might want to » est une façon polie de suggérer. Pas de « to » après un modal."},
-{"code":"PR1","topic":"Prepositions","level":"A2","type":"MULTIPLE_CHOICE","prompt":"The meeting is ___ Monday ___ 9 a.m.","options":["on / at","in / at","at / on"],"answer":"on / at","fr":"« on » pour les jours, « at » pour les heures, « in » pour les mois et les années."},
-{"code":"PR2","topic":"Prepositions","level":"B1","type":"CORRECT_SENTENCE","prompt":"It depends of your credit score.","options":[],"answer":"It depends on your credit score.","fr":"En anglais : depend ON (et non « of », calque de « dépendre de »)."},
-{"code":"AR1","topic":"Articles","level":"A2","type":"MULTIPLE_CHOICE","prompt":"___ life is expensive in Toronto.","options":["The","A","(aucun article)"],"answer":"(aucun article)","fr":"Les noms abstraits pris au sens général n'ont pas d'article en anglais, contrairement au français « La vie »."},
-{"code":"AR2","topic":"Articles","level":"B1","type":"MULTIPLE_CHOICE","prompt":"She is ___ mortgage advisor.","options":["(aucun article)","a","the"],"answer":"a","fr":"Pour une profession, l'anglais utilise « a/an » : She is a mortgage advisor (« Elle est conseillère »)."},
-{"code":"PV1","topic":"Phrasal verbs","level":"B1","type":"MULTIPLE_CHOICE","prompt":"Could you ___ this form before Friday?","options":["fill out","fill on","fill off"],"answer":"fill out","fr":"« fill out » (ou « fill in ») = remplir un formulaire."},
-{"code":"PV2","topic":"Phrasal verbs","level":"B2","type":"MULTIPLE_CHOICE","prompt":"The client decided to ___ the offer because the rate was too high.","options":["turn down","turn up","turn on"],"answer":"turn down","fr":"« turn down » = refuser (une offre, une proposition)."},
-{"code":"SC1","topic":"Construction des phrases","level":"B1","type":"REORDER","prompt":"always / she / reviews / the file / carefully","options":["always","she","reviews","the file","carefully"],"answer":"She always reviews the file carefully.","fr":"L'adverbe de fréquence se place avant le verbe principal ; l'adverbe de manière souvent en fin de phrase."},
-{"code":"SC2","topic":"Construction des phrases","level":"B1","type":"CORRECT_SENTENCE","prompt":"Can you tell me where is the office?","options":[],"answer":"Can you tell me where the office is?","fr":"Dans une question indirecte, on garde l'ordre sujet + verbe."}
+{
+"code": "PS1",
+"topic": "Present simple",
+"level": "A1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "She ___ at a bank in Laval.",
+"options": [
+"work",
+"works",
+"working"
+],
+"answer": "works",
+"fr": "À la 3e personne du singulier (he/she/it), on ajoute -s au verbe au present simple."
+},
+{
+"code": "PS2",
+"topic": "Present simple",
+"level": "A2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "___ you usually work on Saturdays?",
+"options": [
+"Are",
+"Do",
+"Does"
+],
+"answer": "Do",
+"fr": "Les questions au present simple utilisent l'auxiliaire do/does ; « you » prend « do »."
+},
+{
+"code": "PS3",
+"topic": "Present simple",
+"level": "A2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "The bank ___ on Sundays.",
+"options": [
+"doesn't open",
+"don't open",
+"isn't open"
+],
+"answer": "doesn't open",
+"fr": "Négation au present simple, 3e personne : does not (doesn't) + verbe à la base."
+},
+{
+"code": "PS4",
+"topic": "Present simple",
+"level": "A2",
+"type": "CORRECT_SENTENCE",
+"prompt": "He work in mortgage financing.",
+"options": [],
+"answer": "He works in mortgage financing.",
+"fr": "À la 3e personne du singulier, le verbe prend un -s : he works."
+},
+{
+"code": "PC1",
+"topic": "Present continuous",
+"level": "A2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "I can't talk right now, I ___ with a client.",
+"options": [
+"meet",
+"am meeting",
+"meets"
+],
+"answer": "am meeting",
+"fr": "Action en cours au moment présent : be + verbe en -ing."
+},
+{
+"code": "PC2",
+"topic": "Present continuous",
+"level": "B1",
+"type": "CORRECT_SENTENCE",
+"prompt": "I am knowing the answer.",
+"options": [],
+"answer": "I know the answer.",
+"fr": "Les verbes d'état (know, understand, want) ne s'emploient normalement pas à la forme continue."
+},
+{
+"code": "PC3",
+"topic": "Present continuous",
+"level": "A2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "Look! The client ___ the documents now.",
+"options": [
+"signs",
+"is signing",
+"sign"
+],
+"answer": "is signing",
+"fr": "Action en train de se dérouler (now, look!) : be + -ing."
+},
+{
+"code": "PC4",
+"topic": "Present continuous",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "Rates ___ this year, so many clients are refinancing.",
+"options": [
+"go down",
+"are going down",
+"goes down"
+],
+"answer": "are going down",
+"fr": "Tendance ou changement en cours : present continuous."
+},
+{
+"code": "PA1",
+"topic": "Past simple",
+"level": "A2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "We ___ the file to the lender yesterday.",
+"options": [
+"send",
+"sent",
+"have sent"
+],
+"answer": "sent",
+"fr": "Avec un moment passé précis (yesterday), on utilise le past simple. « send » est irrégulier : sent."
+},
+{
+"code": "PA2",
+"topic": "Past simple",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "___ you call the client last week?",
+"options": [
+"Did",
+"Do",
+"Have"
+],
+"answer": "Did",
+"fr": "Question au past simple : did + verbe à la base."
+},
+{
+"code": "PA3",
+"topic": "Past simple",
+"level": "A2",
+"type": "CORRECT_SENTENCE",
+"prompt": "Yesterday I have called the lender.",
+"options": [],
+"answer": "Yesterday I called the lender.",
+"fr": "Avec « yesterday », on emploie le past simple, jamais le present perfect."
+},
+{
+"code": "PA4",
+"topic": "Past simple",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "The client ___ the offer because the rate was too high.",
+"options": [
+"didn't accepted",
+"didn't accept",
+"not accepted"
+],
+"answer": "didn't accept",
+"fr": "Négation au past simple : did not + verbe à la base (sans -ed)."
+},
+{
+"code": "PP1",
+"topic": "Present perfect",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "I ___ in mortgage financing for ten years.",
+"options": [
+"work",
+"worked",
+"have worked"
+],
+"answer": "have worked",
+"fr": "Une situation commencée dans le passé et toujours vraie : present perfect avec « for ». Calque fréquent du français « je travaille depuis dix ans »."
+},
+{
+"code": "PP2",
+"topic": "Present perfect",
+"level": "B1",
+"type": "CORRECT_SENTENCE",
+"prompt": "I have finished the report yesterday.",
+"options": [],
+"answer": "I finished the report yesterday.",
+"fr": "On n'utilise pas le present perfect avec un moment passé terminé et précis (yesterday, last week)."
+},
+{
+"code": "PP3",
+"topic": "Present perfect",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "___ you ever worked with a credit union?",
+"options": [
+"Did",
+"Have",
+"Are"
+],
+"answer": "Have",
+"fr": "Expérience de vie (ever) : present perfect, have + participe passé."
+},
+{
+"code": "PP4",
+"topic": "Present perfect",
+"level": "B2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "We've known each other ___ five years.",
+"options": [
+"since",
+"for",
+"during"
+],
+"answer": "for",
+"fr": "« for » + durée (five years) ; « since » + point de départ (2019). Le français « depuis » couvre les deux."
+},
+{
+"code": "FU1",
+"topic": "Future forms",
+"level": "A2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "Don't worry, I ___ send you the documents today.",
+"options": [
+"will",
+"am",
+"going"
+],
+"answer": "will",
+"fr": "« will » exprime une promesse ou une décision prise sur le moment."
+},
+{
+"code": "FU2",
+"topic": "Future forms",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "We ___ meet the notary on Friday at 10. It's booked.",
+"options": [
+"will maybe",
+"are going to",
+"going"
+],
+"answer": "are going to",
+"fr": "Pour un projet déjà planifié, on préfère « be going to » ou le present continuous."
+},
+{
+"code": "FU3",
+"topic": "Future forms",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "The notary appointment ___ at 2 p.m. tomorrow; it's confirmed.",
+"options": [
+"is",
+"will being",
+"going"
+],
+"answer": "is",
+"fr": "Horaire officiel ou programmé : le present simple peut exprimer le futur."
+},
+{
+"code": "FU4",
+"topic": "Future forms",
+"level": "B1",
+"type": "CORRECT_SENTENCE",
+"prompt": "I will call you when I will receive the approval.",
+"options": [],
+"answer": "I will call you when I receive the approval.|I'll call you when I receive the approval.",
+"fr": "Après « when », « as soon as », « before », on utilise le présent, pas « will »."
+},
+{
+"code": "CO1",
+"topic": "Conditionals",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "If rates ___, your payment will increase.",
+"options": [
+"will rise",
+"rise",
+"rose"
+],
+"answer": "rise",
+"fr": "Premier conditionnel : if + present simple, will + verbe. Pas de « will » après « if »."
+},
+{
+"code": "CO2",
+"topic": "Conditionals",
+"level": "B2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "If I ___ you, I would lock in the rate.",
+"options": [
+"am",
+"was",
+"were"
+],
+"answer": "were",
+"fr": "Deuxième conditionnel pour un conseil : « If I were you, I would... »."
+},
+{
+"code": "CO3",
+"topic": "Conditionals",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "If you ___ 20% down, you won't need default insurance.",
+"options": [
+"will put",
+"put",
+"would put"
+],
+"answer": "put",
+"fr": "Premier conditionnel : if + present simple, will + verbe."
+},
+{
+"code": "CO4",
+"topic": "Conditionals",
+"level": "B2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "If she had locked in her rate, she ___ money.",
+"options": [
+"would save",
+"will have saved",
+"would have saved"
+],
+"answer": "would have saved",
+"fr": "Troisième conditionnel (regret passé) : if + past perfect, would have + participe passé."
+},
+{
+"code": "MO1",
+"topic": "Modal verbs",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "You ___ provide two recent pay stubs. It's mandatory.",
+"options": [
+"must",
+"might",
+"could"
+],
+"answer": "must",
+"fr": "« must » exprime une obligation ; « might » et « could » expriment une possibilité."
+},
+{
+"code": "MO2",
+"topic": "Modal verbs",
+"level": "B2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "You ___ want to consider a shorter amortization.",
+"options": [
+"should to",
+"might",
+"must to"
+],
+"answer": "might",
+"fr": "« might want to » est une façon polie de suggérer. Pas de « to » après un modal."
+},
+{
+"code": "MO3",
+"topic": "Modal verbs",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "You ___ pay a penalty if you break the term early. It depends on the contract.",
+"options": [
+"might have to",
+"must to",
+"should to"
+],
+"answer": "might have to",
+"fr": "Possibilité d'obligation : « might have to ». Jamais « to » directement après must/should."
+},
+{
+"code": "MO4",
+"topic": "Modal verbs",
+"level": "B2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "You ___ sign today; the offer is valid until Friday.",
+"options": [
+"mustn't",
+"don't have to",
+"can't"
+],
+"answer": "don't have to",
+"fr": "« don't have to » = ce n'est pas obligatoire. « mustn't » = c'est interdit."
+},
+{
+"code": "PR1",
+"topic": "Prepositions",
+"level": "A2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "The meeting is ___ Monday ___ 9 a.m.",
+"options": [
+"on / at",
+"in / at",
+"at / on"
+],
+"answer": "on / at",
+"fr": "« on » pour les jours, « at » pour les heures, « in » pour les mois et les années."
+},
+{
+"code": "PR2",
+"topic": "Prepositions",
+"level": "B1",
+"type": "CORRECT_SENTENCE",
+"prompt": "It depends of your credit score.",
+"options": [],
+"answer": "It depends on your credit score.",
+"fr": "En anglais : depend ON (et non « of », calque de « dépendre de »)."
+},
+{
+"code": "PR3",
+"topic": "Prepositions",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "The client is interested ___ a five-year term.",
+"options": [
+"in",
+"for",
+"by"
+],
+"answer": "in",
+"fr": "interested IN (et non « for », calque de « intéressé par »)."
+},
+{
+"code": "PR4",
+"topic": "Prepositions",
+"level": "B1",
+"type": "CORRECT_SENTENCE",
+"prompt": "I will send you the documents until Friday.",
+"options": [],
+"answer": "I will send you the documents by Friday.|I'll send you the documents by Friday.",
+"fr": "« by » = au plus tard (date limite) ; « until » = jusqu'à (durée continue)."
+},
+{
+"code": "AR1",
+"topic": "Articles",
+"level": "A2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "___ life is expensive in Toronto.",
+"options": [
+"The",
+"A",
+"(aucun article)"
+],
+"answer": "(aucun article)",
+"fr": "Les noms abstraits pris au sens général n'ont pas d'article en anglais, contrairement au français « La vie »."
+},
+{
+"code": "AR2",
+"topic": "Articles",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "She is ___ mortgage advisor.",
+"options": [
+"(aucun article)",
+"a",
+"the"
+],
+"answer": "a",
+"fr": "Pour une profession, l'anglais utilise « a/an » : She is a mortgage advisor (« Elle est conseillère »)."
+},
+{
+"code": "AR3",
+"topic": "Articles",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "We need ___ information about your income.",
+"options": [
+"an",
+"some",
+"a"
+],
+"answer": "some",
+"fr": "« information » est indénombrable en anglais : pas de « an », pas de pluriel."
+},
+{
+"code": "AR4",
+"topic": "Articles",
+"level": "B1",
+"type": "CORRECT_SENTENCE",
+"prompt": "I work in the finance since ten years.",
+"options": [],
+"answer": "I have worked in finance for ten years.|I've worked in finance for ten years.",
+"fr": "Pas d'article devant un domaine pris au sens général (finance), et durée jusqu'à maintenant : present perfect + for."
+},
+{
+"code": "PV1",
+"topic": "Phrasal verbs",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "Could you ___ this form before Friday?",
+"options": [
+"fill out",
+"fill on",
+"fill off"
+],
+"answer": "fill out",
+"fr": "« fill out » (ou « fill in ») = remplir un formulaire."
+},
+{
+"code": "PV2",
+"topic": "Phrasal verbs",
+"level": "B2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "The client decided to ___ the offer because the rate was too high.",
+"options": [
+"turn down",
+"turn up",
+"turn on"
+],
+"answer": "turn down",
+"fr": "« turn down » = refuser (une offre, une proposition)."
+},
+{
+"code": "PV3",
+"topic": "Phrasal verbs",
+"level": "B1",
+"type": "MULTIPLE_CHOICE",
+"prompt": "Let me ___ the numbers and call you back.",
+"options": [
+"look into",
+"look after",
+"look for"
+],
+"answer": "look into",
+"fr": "« look into » = examiner, étudier un dossier."
+},
+{
+"code": "PV4",
+"topic": "Phrasal verbs",
+"level": "B2",
+"type": "MULTIPLE_CHOICE",
+"prompt": "The deal ___ because the appraisal was too low.",
+"options": [
+"fell through",
+"fell down",
+"fell off"
+],
+"answer": "fell through",
+"fr": "« fall through » = échouer, ne pas se concrétiser (une transaction)."
+},
+{
+"code": "SC1",
+"topic": "Construction des phrases",
+"level": "B1",
+"type": "REORDER",
+"prompt": "always / she / reviews / the file / carefully",
+"options": [
+"always",
+"she",
+"reviews",
+"the file",
+"carefully"
+],
+"answer": "She always reviews the file carefully.",
+"fr": "L'adverbe de fréquence se place avant le verbe principal ; l'adverbe de manière souvent en fin de phrase."
+},
+{
+"code": "SC2",
+"topic": "Construction des phrases",
+"level": "B1",
+"type": "CORRECT_SENTENCE",
+"prompt": "Can you tell me where is the office?",
+"options": [],
+"answer": "Can you tell me where the office is?",
+"fr": "Dans une question indirecte, on garde l'ordre sujet + verbe."
+},
+{
+"code": "SC3",
+"topic": "Construction des phrases",
+"level": "B1",
+"type": "REORDER",
+"prompt": "you / could / send / me / the / pay stubs",
+"options": [
+"you",
+"could",
+"send",
+"me",
+"the",
+"pay stubs"
+],
+"answer": "Could you send me the pay stubs?",
+"fr": "Question polie : modal + sujet + verbe + compléments."
+},
+{
+"code": "SC4",
+"topic": "Construction des phrases",
+"level": "B2",
+"type": "REORDER",
+"prompt": "rarely / clients / renew / without / comparing",
+"options": [
+"rarely",
+"clients",
+"renew",
+"without",
+"comparing"
+],
+"answer": "Clients rarely renew without comparing.",
+"fr": "L'adverbe de fréquence se place avant le verbe principal ; « without » est suivi de la forme en -ing."
+}
 ]

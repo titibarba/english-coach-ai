@@ -27,9 +27,26 @@ Légende : ✅ implémenté et testé · 🟡 partiel · ⏳ à faire
   - la compréhension orale exige une voix anglaise installée sur le téléphone (sinon « Non évalué ») ;
   - un test interrompu ne reprend pas : il faut le recommencer (choix délibéré, pour ne pas fausser le chronométrage).
 
+## Phase 3 — Moteur pédagogique et programme de 12 semaines ✅
+- ✅ Génération des leçons quotidiennes (60 pour 5 jours/semaine), personnalisées selon le test.
+- ✅ Régénération après réévaluation, à partir de la semaine atteinte ; prolongation de 4 semaines ciblées.
+- ✅ Cours guidé de 10, 15, 30 ou 45 min, avec contenu réel à chaque étape : cartes SM-2, conversation avec le professeur,
+  exercices de grammaire, mise en situation professionnelle, bilan avec les erreurs récurrentes.
+- ✅ Minuterie indicative, reprise d'un cours interrompu, enregistrement automatique (étapes, temps, score, leçons terminées).
+- ✅ « Mon programme » affiche le vrai plan : état de chaque leçon, ouverture de n'importe quelle leçon.
+- ✅ Le tableau de bord affiche la leçon suivante, ou « Reprendre le cours » si une leçon est en cours.
+- ✅ Les erreurs de grammaire reviennent dans les exercices futurs jusqu'à leur résolution.
+- Limites honnêtes :
+  - les étapes de conversation s'appuient sur le professeur, scripté hors ligne tant que le serveur IA n'existe pas (phase 5) ;
+  - l'étape est validée par l'utilisateur, pas par une analyse de ses réponses ;
+  - pas de notion de retard : la leçon suivante est toujours la prochaine non terminée, quelle que soit la date (choix volontaire, pour ne pas culpabiliser).
+
 ## Ce qui reste (signalé dans l'app par un encart « En développement — phase N »)
 - ⏳ **Phase 3** : génération du plan personnalisé, cours guidé avec minuterie, reprise d'un cours interrompu, `LessonProgress`.
-- 🟡 **Phase 4** : vocabulaire ✅ ; exercices de grammaire interactifs (22 exercices déjà en base, pas encore jouables) ⏳ ; listes personnalisées créées par l'utilisateur ⏳.
+- 🟡 **Phase 4** :
+  - vocabulaire ✅ ;
+  - exercices de grammaire interactifs ✅ (44 exercices : choix multiple, phrase à corriger, remise en ordre) ;
+  - à faire ⏳ : bibliothèque élargie (C1), listes de vocabulaire personnalisées créées par l'utilisateur, ajout de mots.
 - 🟡 **Phase 5** : client, contrat et repli ✅ ; backend de référence ⏳ ; évaluation de fin de séance ⏳ ; prompts du professeur ⏳.
 - ⏳ **Phase 6** : enregistrement, réécoute, reconnaissance vocale, comparaison mot à mot, conversation vocale (consentement préalable).
 - ⏳ **Phase 7** : bibliothèque audio originale (3 vitesses, plusieurs accents) et questions.

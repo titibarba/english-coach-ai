@@ -91,3 +91,55 @@ data class UserMistake(
 )
 
 data class GrammarTopic(val topic: String, val exerciseCount: Int)
+
+/** Étape d'une leçon générée, avec le contenu qui la rend concrète. */
+data class LessonStep(
+    val type: SegmentType,
+    val vocabularyCategory: VocabularyCategory? = null,
+    val tutorMode: TutorMode? = null,
+    val grammarTopic: String? = null,
+    val scenarioCode: String? = null,
+    val noteFr: String = "",
+)
+
+/** Leçon planifiée (avant persistance). */
+data class LessonPlanItem(
+    val week: Int,
+    val day: Int,
+    val module: LearningModule,
+    val title: String,
+    val targetLevel: CefrLevel,
+    val steps: List<LessonStep>,
+)
+
+enum class LessonStatus { NOT_STARTED, IN_PROGRESS, COMPLETED }
+
+data class LessonSummary(
+    val id: Long,
+    val week: Int,
+    val day: Int,
+    val module: LearningModule,
+    val title: String,
+    val targetLevel: CefrLevel,
+    val status: LessonStatus,
+    val currentStep: Int,
+    val elapsedSeconds: Int,
+    val score: Float?,
+)
+
+data class LessonDetail(val summary: LessonSummary, val steps: List<LessonStep>)
+
+enum class GrammarExerciseType { MULTIPLE_CHOICE, FILL_BLANK, REORDER, CORRECT_SENTENCE }
+
+data class GrammarExercise(
+    val id: Long,
+    val code: String,
+    val topic: String,
+    val level: CefrLevel,
+    val type: GrammarExerciseType,
+    val prompt: String,
+    val options: List<String>,
+    /** Réponse attendue ; plusieurs réponses acceptées séparées par « | ». */
+    val answer: String,
+    val explanationFr: String,
+)

@@ -92,7 +92,8 @@ class NavigationTest : AppTestBase() {
         tab("PRACTICE")
         compose.onNodeWithText("Vocabulaire").performClick()
         compose.onNodeWithTag("vocab_search").performTextInput("mise de fonds")
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Down payment").fetchSemanticsNodes().isNotEmpty() }
-        assertTrue(compose.onAllNodesWithText("Credit score").fetchSemanticsNodes().isEmpty())
+        // Attendre que le filtre soit appliqué (la liste complète peut contenir aussi « Down payment »).
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Credit score").fetchSemanticsNodes().isEmpty() }
+        assertTrue(compose.onAllNodesWithText("Down payment").fetchSemanticsNodes().isNotEmpty())
     }
 }

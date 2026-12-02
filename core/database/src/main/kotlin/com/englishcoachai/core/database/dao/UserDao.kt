@@ -42,6 +42,8 @@ interface UserDao {
 
     @Insert suspend fun insertPlan(plan: LearningPlanEntity): Long
     @Query("SELECT * FROM learning_plan WHERE userId = :userId AND status = 'ACTIVE' ORDER BY createdAt DESC LIMIT 1")
+    suspend fun getActivePlan(userId: Long): LearningPlanEntity?
+    @Query("SELECT * FROM learning_plan WHERE userId = :userId AND status = 'ACTIVE' ORDER BY createdAt DESC LIMIT 1")
     fun observeActivePlan(userId: Long): Flow<LearningPlanEntity?>
 
     @Query("SELECT * FROM assessment WHERE userId = :userId AND type = :type AND completedAt IS NOT NULL ORDER BY completedAt DESC LIMIT 1")

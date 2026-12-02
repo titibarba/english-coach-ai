@@ -11,7 +11,7 @@ Interface en français, apprentissage en anglais, fonctionnement hors ligne, pro
 | [docs/PHASES.md](docs/PHASES.md) | État d'avancement réel par phase |
 
 ```bash
-./gradlew test            # 65 tests automatisés
+./gradlew test            # 81 tests automatisés
 ./gradlew assembleDebug   # APK installable : app/build/outputs/apk/debug/app-debug.apk
 ./gradlew bundleRelease   # AAB : app/build/outputs/bundle/release/app-release.aab
 ```

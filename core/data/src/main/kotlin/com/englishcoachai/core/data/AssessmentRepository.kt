@@ -91,6 +91,8 @@ class AssessmentRepository @Inject constructor(
         plan?.let {
             val p = runCatching { json.decodeFromString(PlanPersonalization.serializer(), it.personalizationJson) }.getOrNull()
                 ?: return@let null
+            // Plan par défaut (aucune évaluation) : pas de priorités à afficher.
+            if (p.workingLevel == null && p.focusSkills.isEmpty()) return@let null
             PlanPriorities(
                 workingLevel = p.workingLevel?.let { l -> runCatching { CefrLevel.valueOf(l) }.getOrNull() },
                 focusSkills = p.focusSkills.mapNotNull { s -> runCatching { Skill.valueOf(s) }.getOrNull() },
