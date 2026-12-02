@@ -8,7 +8,14 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class PreferencesRepository @Inject constructor(private val ds: UserPreferencesDataSource) {
+class PreferencesRepository @Inject constructor(
+    private val ds: UserPreferencesDataSource,
+    private val accessCodes: com.englishcoachai.core.ai.AccessCodeStore,
+) {
+    /** Code d'accès au serveur IA (chiffré sur l'appareil). Jamais exporté ni journalisé. */
+    fun hasAccessCode(): Boolean = !accessCodes.get().isNullOrBlank()
+    fun setAccessCode(code: String?) = accessCodes.set(code)
+
     val preferences: Flow<UserPreferences> = ds.preferences
     suspend fun setThemeMode(mode: ThemeMode) { ds.setThemeMode(mode) }
     suspend fun setSessionMinutes(minutes: Int) { ds.setSessionMinutes(minutes) }

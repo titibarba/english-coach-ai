@@ -42,7 +42,8 @@ fun NavGraphBuilder.tutorScreens(
         val vm: TutorChatViewModel = hiltViewModel()
         val messages by vm.messages.collectAsStateWithLifecycle()
         val ui by vm.ui.collectAsStateWithLifecycle()
-        TutorChatScreen(vm.mode.labelFr, messages, ui, vm::send, vm::toggleCorrections, vm::clearCorrections, onBack)
+        val evaluation by vm.evaluation.collectAsStateWithLifecycle()
+        TutorChatScreen(vm.mode.labelFr, messages, ui, evaluation, vm::evaluate, vm::send, vm::toggleCorrections, vm::clearCorrections, onBack)
     }
     composable<VoiceConversationRoute> {
         val vm: VoiceViewModel = hiltViewModel()

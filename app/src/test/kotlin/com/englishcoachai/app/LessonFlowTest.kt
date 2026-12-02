@@ -86,7 +86,7 @@ class LessonFlowTest : AppTestBase() {
         compose.waitUntil(5_000) { has("chat_input") }
         compose.onNodeWithTag("chat_input").performTextInput("I work in mortgage financing.")
         compose.onNodeWithContentDescription("Envoyer").performClick()
-        compose.waitForIdle()
+        compose.waitUntil(5_000) { hasText("I work in mortgage financing.") }
         compose.onNodeWithContentDescription("Retour").performClick()
         compose.waitUntil(5_000) { hasText("Rouvrir la conversation") }
         doCurrentStep()

@@ -53,6 +53,7 @@ interface ActivityDao {
     @Update suspend fun updateSession(s: ConversationSessionEntity)
     @Insert suspend fun insertMessage(m: ConversationMessageEntity): Long
     @Query("SELECT * FROM conversation_session WHERE id = :id") suspend fun getSession(id: Long): ConversationSessionEntity?
+    @Query("SELECT * FROM conversation_session WHERE id = :id") fun observeSession(id: Long): Flow<ConversationSessionEntity?>
     @Query("SELECT * FROM conversation_message WHERE sessionId = :sessionId ORDER BY createdAt, id")
     fun observeMessages(sessionId: Long): Flow<List<ConversationMessageEntity>>
     @Query("SELECT * FROM conversation_message WHERE sessionId = :sessionId ORDER BY createdAt, id")

@@ -17,6 +17,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.MutableStateFlow
+import com.englishcoachai.core.ai.AiError
+import com.englishcoachai.core.ai.AiResult
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -57,6 +60,28 @@ class SettingsViewModel @Inject constructor(
 
     fun setBackendUrl(url: String) = viewModelScope.launch {
         _messages.send(if (prefs.setBackendUrl(url)) "Adresse du serveur enregistrée" else "Adresse invalide : une URL https:// est requise")
+    }
+
+    val hasAccessCode = MutableStateFlow(prefs.hasAccessCode())
+
+    fun saveAccessCode(code: String) = viewModelScope.launch {
+        val c = code.trim()
+        if (c.isNotEmpty() && c.length < 16) { _messages.send("Le code d'accès doit contenir au moins 16 caractères"); return@launch }
+        withContext(io) { prefs.setAccessCode(c.ifEmpty { null }) }
+        hasAccessCode.value = c.isNotEmpty()
+        _messages.send(if (c.isEmpty()) "Code d'accès supprimé" else "Code d'accès enregistré (chiffré sur l'appareil)")
+    }
+
+    fun testConnection() = viewModelScope.launch {
+        _messages.send(when (val r = gateway.checkConnection()) {
+            is AiResult.Success -> "Connexion réussie · ${r.value.usedTokensToday} / ${r.value.dailyTokenBudget} jetons utilisés aujourd'hui"
+            is AiResult.Failure -> when (r.error) {
+                AiError.NotConfigured -> "Indiquez d'abord l'adresse du serveur."
+                AiError.Unauthorized -> "Code d'accès absent ou refusé par le serveur."
+                AiError.Network -> "Serveur injoignable : vérifiez l'adresse et votre connexion."
+                else -> "Échec de la connexion (${r.error})."
+            }
+        })
     }
 
     fun deleteConversations() = viewModelScope.launch { privacy.deleteAllConversations(); _messages.send("Conversations supprimées") }

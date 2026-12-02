@@ -105,8 +105,8 @@ class RepositoriesTest {
 
     @Test fun conversationFallsBackOfflineAndPersists() = runTest {
         seeder().seed()
-        val gateway = TutorGateway(prefs, OkHttpClient(), OfflineTutorProvider(), clock)
-        val repo = ConversationRepository(db.activityDao(), db.contentDao(), users, gateway, AssessmentRepository(db.userDao(), db.activityDao(), users, clock), clock)
+        val gateway = TutorGateway(prefs, OkHttpClient(), OfflineTutorProvider(), FakeAccessCodeStore(), clock)
+        val repo = ConversationRepository(db.activityDao(), db.contentDao(), users, gateway, AssessmentRepository(db.userDao(), db.activityDao(), users, clock, TutorGateway(prefs, okhttp3.OkHttpClient(), com.englishcoachai.core.ai.offline.OfflineTutorProvider(), FakeAccessCodeStore(), clock)), clock)
         val scenario = db.contentDao().observeScenarios().first().first()
         val id = repo.startSession(TutorMode.MORTGAGE_CLIENT, scenario.id)
         clock.now += 30_000
@@ -121,7 +121,7 @@ class RepositoriesTest {
     }
 
     @Test fun backendUrlMustBeHttps() = runTest {
-        val repo = PreferencesRepository(prefs)
+        val repo = PreferencesRepository(prefs, FakeAccessCodeStore())
         assertEquals(false, repo.setBackendUrl("http://example.com"))
         assertEquals(true, repo.setBackendUrl("https://api.example.com/coach"))
         assertEquals("https://api.example.com/coach", repo.preferences.first().backendUrl)
@@ -130,8 +130,8 @@ class RepositoriesTest {
     @Test fun privacyExportAndDeletion() = runTest {
         seeder().seed()
         val ctx = ApplicationProvider.getApplicationContext<Context>()
-        val gateway = TutorGateway(prefs, OkHttpClient(), OfflineTutorProvider(), clock)
-        val conv = ConversationRepository(db.activityDao(), db.contentDao(), users, gateway, AssessmentRepository(db.userDao(), db.activityDao(), users, clock), clock)
+        val gateway = TutorGateway(prefs, OkHttpClient(), OfflineTutorProvider(), FakeAccessCodeStore(), clock)
+        val conv = ConversationRepository(db.activityDao(), db.contentDao(), users, gateway, AssessmentRepository(db.userDao(), db.activityDao(), users, clock, TutorGateway(prefs, okhttp3.OkHttpClient(), com.englishcoachai.core.ai.offline.OfflineTutorProvider(), FakeAccessCodeStore(), clock)), clock)
         val id = conv.startSession(TutorMode.FREE)
         conv.send(id, "I am fine thanks")
         val privacy = PrivacyRepository(ctx, db.activityDao(), db.userDao(), db.vocabularyDao(), users, clock)

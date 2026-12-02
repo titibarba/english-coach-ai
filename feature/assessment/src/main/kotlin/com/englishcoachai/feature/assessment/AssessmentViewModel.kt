@@ -63,6 +63,10 @@ class AssessmentViewModel @Inject constructor(
     )
     val state: StateFlow<RunState> = _state
 
+    /** Notation de l'écrit par l'IA : null = pas demandée ; sinon message d'état affiché sous les résultats. */
+    private val _writingStatus = MutableStateFlow<String?>(null)
+    val writingStatus: StateFlow<String?> = _writingStatus
+
     private val _result = MutableStateFlow<PlacementResult?>(null)
     val result: StateFlow<PlacementResult?> = _result
 
@@ -131,8 +135,23 @@ class AssessmentViewModel @Inject constructor(
         val result = compute(s)
         viewModelScope.launch {
             runCatching { repo.savePlacement(result, s.startedAt) }
-                .onSuccess { _result.value = result; set(_state.value.copy(phase = Phase.RESULT)) }
+                .onSuccess {
+                    _result.value = result; set(_state.value.copy(phase = Phase.RESULT))
+                    if (result.writingSample.isNotBlank()) evaluateWriting()
+                }
                 .onFailure { set(_state.value.copy(phase = Phase.RUNNING, error = "Enregistrement impossible : ${it.message}")) }
+        }
+    }
+
+    private fun evaluateWriting() = viewModelScope.launch {
+        _writingStatus.value = "Notation de votre courriel par le professeur IA…"
+        _writingStatus.value = when (val r = repo.evaluateLatestWriting()) {
+            null -> null
+            is com.englishcoachai.core.ai.AiResult.Success -> r.value.level
+                ?.let { "Expression écrite évaluée par l'IA : ${it.code}. ${r.value.rationaleFr}" }
+                ?: "Courriel trop court pour estimer un niveau ; l'auto-évaluation est conservée."
+            is com.englishcoachai.core.ai.AiResult.Failure ->
+                "Notation par l'IA indisponible (serveur non connecté ou consentement non accordé) : l'auto-évaluation est conservée."
         }
     }
 

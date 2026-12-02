@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithTag
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import org.junit.Assert.assertTrue
@@ -75,6 +76,18 @@ class NavigationTest : AppTestBase() {
         tab("PROGRESS")
         compose.onNodeWithContentDescription("Historique").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText("3 messages", substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun evaluationIsNeverFakedWithoutServer() {
+        tab("TUTOR")
+        compose.onNodeWithText("Simulation de réunion").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("chat_input").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("chat_input").performTextInput("All my files are on track.")
+        compose.onNodeWithContentDescription("Envoyer").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("All my files are on track.").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("evaluate_session").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("evaluation_error").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(compose.onAllNodesWithTag("evaluation_card").fetchSemanticsNodes().isEmpty())
     }
 
     @Test fun vocabularyReviewUpdatesDashboard() {

@@ -1,6 +1,13 @@
 package com.englishcoachai.core.data
 
+import com.englishcoachai.core.ai.AiError
+import com.englishcoachai.core.ai.AiResult
 import com.englishcoachai.core.ai.ChatTurn
+import com.englishcoachai.core.ai.SessionEvaluation
+import com.englishcoachai.core.ai.backend.SessionEvaluationRequestDto
+import com.englishcoachai.core.ai.backend.TurnDto
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import com.englishcoachai.core.ai.Correction
 import com.englishcoachai.core.ai.GatewayReply
 import com.englishcoachai.core.ai.PedagogicalContext
@@ -89,4 +96,43 @@ class ConversationRepository @Inject constructor(
     }
 
     suspend fun delete(sessionId: Long) = dao.deleteSession(sessionId)
+
+    fun evaluation(sessionId: Long): Flow<SessionEvaluation?> = dao.observeSession(sessionId).map { s ->
+        s?.evaluationJson?.let { runCatching { evalJson.decodeFromString(StoredEvaluation.serializer(), it).toModel() }.getOrNull() }
+    }
+
+    /** Évaluation de fin de séance par l'IA (fluidité, vocabulaire, grammaire, compréhension, professionnalisme, clarté). */
+    suspend fun evaluate(sessionId: Long): AiResult<SessionEvaluation> {
+        val session = dao.getSession(sessionId) ?: return AiResult.Failure(AiError.Unexpected("Séance introuvable"))
+        val history = dao.messages(sessionId)
+        if (history.none { it.role == MessageRole.USER }) return AiResult.Failure(AiError.Unexpected("Écrivez au moins un message avant l'évaluation."))
+        val scenario = session.scenarioId?.let { contentDao.getScenario(it) }
+        val criteria = scenario?.evaluationCriteriaJson?.let { runCatching { evalJson.decodeFromString(ListSerializer(String.serializer()), it) }.getOrNull() }.orEmpty()
+        val result = gateway.evaluateSession(
+            SessionEvaluationRequestDto(
+                mode = session.mode.name,
+                level = assessments.priorities.first()?.workingLevel?.name,
+                scenarioBrief = scenario?.rolePlayBrief,
+                criteria = criteria,
+                history = history.filter { it.role != MessageRole.SYSTEM }.map { TurnDto(if (it.role == MessageRole.USER) "user" else "tutor", it.content) },
+            )
+        )
+        if (result is AiResult.Success) {
+            dao.updateSession(session.copy(endedAt = clock.nowMillis(), evaluationJson = evalJson.encodeToString(StoredEvaluation.serializer(), StoredEvaluation.from(result.value))))
+        }
+        return result
+    }
+
+    private val evalJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+}
+
+@kotlinx.serialization.Serializable
+internal data class StoredCriterion(val key: String, val label: String, val score: Int?, val comment: String)
+
+@kotlinx.serialization.Serializable
+internal data class StoredEvaluation(val criteria: List<StoredCriterion>, val strengths: List<String>, val improvements: List<String>) {
+    fun toModel() = SessionEvaluation(criteria.map { com.englishcoachai.core.ai.CriterionScore(it.key, it.label, it.score, it.comment) }, strengths, improvements)
+    companion object {
+        fun from(e: SessionEvaluation) = StoredEvaluation(e.criteria.map { StoredCriterion(it.key, it.labelFr, it.score, it.commentFr) }, e.strengthsFr, e.improvementsFr)
+    }
 }

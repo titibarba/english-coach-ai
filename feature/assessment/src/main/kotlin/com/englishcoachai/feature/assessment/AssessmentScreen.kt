@@ -60,6 +60,7 @@ fun NavGraphBuilder.assessmentScreen(onExit: () -> Unit, onOpenProgram: () -> Un
         val vm: AssessmentViewModel = hiltViewModel()
         val s by vm.state.collectAsStateWithLifecycle()
         val result by vm.result.collectAsStateWithLifecycle()
+        val writingStatus by vm.writingStatus.collectAsStateWithLifecycle()
         var confirmExit by rememberSaveable { mutableStateOf(false) }
         val running = s.phase == Phase.RUNNING
         BackHandler(enabled = running) { confirmExit = true }
@@ -72,7 +73,10 @@ fun NavGraphBuilder.assessmentScreen(onExit: () -> Unit, onOpenProgram: () -> Un
                     Phase.INTRO -> Intro(vm::start)
                     Phase.RUNNING -> Running(vm, s)
                     Phase.SAVING -> Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(); Text("  Calcul de votre profil…") }
-                    Phase.RESULT -> result?.let { ResultContent(it, onOpenProgram, onExit) }
+                    Phase.RESULT -> result?.let {
+                        writingStatus?.let { w -> Text(w, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("writing_ai_status")) }
+                        ResultContent(it, onOpenProgram, onExit)
+                    }
                 }
             }
         }

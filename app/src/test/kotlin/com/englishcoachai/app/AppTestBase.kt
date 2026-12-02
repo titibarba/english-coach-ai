@@ -32,9 +32,13 @@ abstract class AppTestBase {
             seeder.seedIfNeeded()
             prefs.setOnboardingCompleted(onboardingCompleted)
         }
+        beforeLaunch()
         scenario = ActivityScenario.launch(MainActivity::class.java)
         compose.waitForIdle()
     }
+
+    /** Préparation propre à un test, avant l'ouverture de l'activité. */
+    protected open fun beforeLaunch() {}
 
     @After fun close() { scenario?.close() }
 

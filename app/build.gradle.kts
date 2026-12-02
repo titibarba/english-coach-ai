@@ -15,8 +15,8 @@ android {
     namespace = "com.englishcoachai.app"
     defaultConfig {
         applicationId = "com.englishcoachai.app"
-        versionCode = 3
-        versionName = "0.3.0-phase3"
+        versionCode = 4
+        versionName = "0.5.0-phase5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
     }
@@ -63,6 +63,7 @@ dependencies {
     testImplementation(libs.hilt.android.testing)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.androidx.navigation.testing)
+    testImplementation(libs.okhttp.mockwebserver)
     kspTest(libs.hilt.compiler)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

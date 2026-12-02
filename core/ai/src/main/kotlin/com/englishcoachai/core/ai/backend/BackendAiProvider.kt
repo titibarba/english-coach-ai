@@ -3,7 +3,13 @@ package com.englishcoachai.core.ai.backend
 import com.englishcoachai.core.ai.AiError
 import com.englishcoachai.core.ai.AiResult
 import com.englishcoachai.core.ai.ConversationalAiProvider
+import com.englishcoachai.core.ai.ConnectionInfo
 import com.englishcoachai.core.ai.Correction
+import com.englishcoachai.core.ai.CriterionScore
+import com.englishcoachai.core.ai.SessionEvaluation
+import com.englishcoachai.core.ai.WritingCorrection
+import com.englishcoachai.core.ai.WritingEvaluation
+import com.englishcoachai.core.model.CefrLevel
 import com.englishcoachai.core.ai.ReplySource
 import com.englishcoachai.core.ai.TutorReply
 import com.englishcoachai.core.ai.TutorRequest
@@ -46,18 +52,55 @@ class BackendAiProvider(private val api: TutorBackendApi, private val allowTrain
         )
     } catch (e: CancellationException) {
         throw e
-    } catch (e: HttpException) {
-        AiResult.Failure(
-            when (e.code()) {
-                429 -> AiError.RateLimited
-                402 -> AiError.QuotaExceeded
-                else -> AiError.Server(e.code())
-            }
+    } catch (e: Exception) {
+        AiResult.Failure(mapError(e))
+    }
+
+    suspend fun evaluateSession(body: SessionEvaluationRequestDto): AiResult<SessionEvaluation> = safe {
+        val r = api.evaluateSession(body)
+        SessionEvaluation(
+            criteria = listOf(
+                CriterionScore("fluency", "Fluidité", r.fluency.score, r.fluency.commentFr),
+                CriterionScore("vocabulary", "Vocabulaire", r.vocabulary.score, r.vocabulary.commentFr),
+                CriterionScore("grammar", "Grammaire", r.grammar.score, r.grammar.commentFr),
+                CriterionScore("comprehension", "Compréhension", r.comprehension.score, r.comprehension.commentFr),
+                CriterionScore("professionalism", "Professionnalisme", r.professionalism.score, r.professionalism.commentFr),
+                CriterionScore("clarity", "Clarté des explications", r.clarity.score, r.clarity.commentFr),
+            ).map { it.copy(score = it.score?.coerceIn(1, 5)) },
+            strengthsFr = r.strengthsFr, improvementsFr = r.improvementsFr,
         )
-    } catch (e: IOException) {
-        AiResult.Failure(AiError.Network)
-    } catch (e: SerializationException) {
-        AiResult.Failure(AiError.Unexpected("Réponse invalide du serveur"))
+    }
+
+    suspend fun evaluateWriting(prompt: String, text: String): AiResult<WritingEvaluation> = safe {
+        val r = api.evaluateWriting(WritingEvaluationRequestDto(prompt, text))
+        WritingEvaluation(
+            level = r.level?.let { runCatching { CefrLevel.valueOf(it) }.getOrNull() },
+            rationaleFr = r.rationaleFr,
+            corrections = r.corrections.map { WritingCorrection(it.original, it.corrected, it.explanationFr) },
+        )
+    }
+
+    suspend fun me(): AiResult<ConnectionInfo> = safe { api.me().let { ConnectionInfo(it.usedTokensToday, it.dailyTokenBudget) } }
+
+    private inline fun <T> safe(block: () -> T): AiResult<T> = try {
+        AiResult.Success(block())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        AiResult.Failure(mapError(e))
+    }
+
+    private fun mapError(e: Exception): AiError = when (e) {
+        is HttpException -> when (e.code()) {
+            401, 403 -> AiError.Unauthorized
+            402 -> AiError.QuotaExceeded
+            422 -> AiError.Refused
+            429 -> AiError.RateLimited
+            else -> AiError.Server(e.code())
+        }
+        is IOException -> AiError.Network
+        is SerializationException -> AiError.Unexpected("Réponse invalide du serveur")
+        else -> AiError.Unexpected(e.message ?: "Erreur inattendue")
     }
 
     companion object {

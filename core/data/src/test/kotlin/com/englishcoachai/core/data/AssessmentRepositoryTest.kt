@@ -50,7 +50,7 @@ class AssessmentRepositoryTest {
         val f = File(ctx.filesDir, "a-${System.nanoTime()}.preferences_pb")
         prefs = UserPreferencesDataSource(PreferenceDataStoreFactory.create(scope = scope) { f })
         users = UserRepository(db.userDao(), clock, prefs)
-        repo = AssessmentRepository(db.userDao(), db.activityDao(), users, clock)
+        repo = AssessmentRepository(db.userDao(), db.activityDao(), users, clock, com.englishcoachai.core.ai.TutorGateway(prefs, okhttp3.OkHttpClient(), com.englishcoachai.core.ai.offline.OfflineTutorProvider(), FakeAccessCodeStore(), clock))
     }
 
     @After fun tearDown() { db.close(); scope.cancel() }

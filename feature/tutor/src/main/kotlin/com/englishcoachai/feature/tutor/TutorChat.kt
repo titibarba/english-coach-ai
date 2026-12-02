@@ -43,7 +43,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.englishcoachai.core.ai.AiError
+import com.englishcoachai.core.ai.AiResult
 import com.englishcoachai.core.ai.Correction
+import com.englishcoachai.core.ai.SessionEvaluation
 import com.englishcoachai.core.data.ConversationRepository
 import com.englishcoachai.core.designsystem.EcScreen
 import com.englishcoachai.core.model.ConversationMessage
@@ -68,6 +70,8 @@ data class ChatUiState(
     val pendingCorrections: List<Correction> = emptyList(),
     val showCorrections: Boolean = false,
     val error: String? = null,
+    val evaluating: Boolean = false,
+    val evaluationError: String? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -84,6 +88,27 @@ class TutorChatViewModel @Inject constructor(
 
     val messages: StateFlow<List<ConversationMessage>> = sessionId.filterNotNull().flatMapLatest { repo.messages(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val evaluation: StateFlow<SessionEvaluation?> = sessionId.filterNotNull().flatMapLatest { repo.evaluation(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Termine la séance et demande l'évaluation à l'IA (jamais simulée hors ligne). */
+    fun evaluate() {
+        val id = sessionId.value ?: return
+        if (_ui.value.evaluating) return
+        _ui.update { it.copy(evaluating = true, evaluationError = null) }
+        viewModelScope.launch {
+            val r = repo.evaluate(id)
+            _ui.update {
+                it.copy(evaluating = false, evaluationError = (r as? AiResult.Failure)?.let { f ->
+                    when (val e = f.error) {
+                        is AiError.Unexpected -> e.message
+                        else -> "Évaluation indisponible. " + degradedMessage(e).substringAfter(": ").substringBefore(" :")
+                    }
+                })
+            }
+        }
+    }
 
     init {
         if (sessionId.value == null) viewModelScope.launch {
@@ -128,6 +153,8 @@ internal fun degradedMessage(e: AiError): String = when (e) {
     AiError.QuotaExceeded -> "Quota d'utilisation IA atteint : professeur hors ligne jusqu'au renouvellement."
     is AiError.Server -> "Le service IA est indisponible (code ${e.code}) : professeur hors ligne."
     is AiError.Unexpected -> "Réponse IA inutilisable : professeur hors ligne."
+    AiError.Unauthorized -> "Code d'accès absent ou refusé : vérifiez-le dans Paramètres. Professeur hors ligne en attendant."
+    AiError.Refused -> "Le professeur IA n'a pas pu répondre à ce message : reformulez-le. Réponse hors ligne en attendant."
 }
 
 @Composable
@@ -135,6 +162,8 @@ fun TutorChatScreen(
     title: String,
     messages: List<ConversationMessage>,
     ui: ChatUiState,
+    evaluation: SessionEvaluation?,
+    onEvaluate: () -> Unit,
     onSend: (String) -> Unit,
     onToggleCorrections: () -> Unit,
     onClearCorrections: () -> Unit,
@@ -143,7 +172,17 @@ fun TutorChatScreen(
     var input by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
     LaunchedEffect(messages.size) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex) }
-    EcScreen(title, onBack = onBack) { _ ->
+    // Affiche l'évaluation (ou son erreur) dès qu'elle arrive : elle est ajoutée en fin de conversation.
+    LaunchedEffect(evaluation, ui.evaluationError, ui.evaluating) {
+        if (evaluation != null || ui.evaluationError != null || ui.evaluating) {
+            val last = listState.layoutInfo.totalItemsCount - 1
+            if (last >= 0) listState.animateScrollToItem(last)
+        }
+    }
+    EcScreen(title, onBack = onBack, actions = {
+        TextButton(onClick = onEvaluate, enabled = !ui.evaluating && messages.any { it.role == MessageRole.USER },
+            modifier = Modifier.testTag("evaluate_session")) { Text("Évaluer") }
+    }) { _ ->
         Column(Modifier.fillMaxSize().imePadding()) {
             ui.degraded?.let {
                 Surface(color = MaterialTheme.colorScheme.secondaryContainer) {
@@ -160,6 +199,9 @@ fun TutorChatScreen(
             ) {
                 items(messages, key = { it.id }) { Bubble(it) }
                 if (ui.showCorrections && ui.pendingCorrections.isNotEmpty()) item { CorrectionReport(ui.pendingCorrections, onClearCorrections) }
+                if (ui.evaluating) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                ui.evaluationError?.let { item { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("evaluation_error")) } }
+                evaluation?.let { item { EvaluationCard(it) } }
             }
             ui.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp)) }
             if (ui.pendingCorrections.isNotEmpty() && !ui.showCorrections) {
@@ -195,7 +237,7 @@ private fun Bubble(m: ConversationMessage) {
 
 @Composable
 private fun CorrectionReport(items: List<Correction>, onDone: () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer), modifier = Modifier.testTag("correction_report")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Bilan des corrections", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             items.forEach { c ->
@@ -209,6 +251,29 @@ private fun CorrectionReport(items: List<Correction>, onDone: () -> Unit) {
                 }
             }
             TextButton(onClick = onDone) { Text("J'ai compris") }
+        }
+    }
+}
+
+@Composable
+private fun EvaluationCard(e: SessionEvaluation) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), modifier = Modifier.testTag("evaluation_card")) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Évaluation de la séance", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            e.criteria.forEach { c ->
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(c.labelFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                        Text(c.score?.let { "$it / 5" } ?: "Non évalué", style = MaterialTheme.typography.labelLarge)
+                    }
+                    c.score?.let { s -> LinearProgressIndicator(progress = { s / 5f }, modifier = Modifier.fillMaxWidth()) }
+                    if (c.commentFr.isNotBlank()) Text(c.commentFr, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            if (e.strengthsFr.isNotEmpty()) Text("Points forts : " + e.strengthsFr.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+            if (e.improvementsFr.isNotEmpty()) Text("À travailler : " + e.improvementsFr.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+            Text("Évaluation de vos messages écrits par l'IA ; la prononciation n'est pas évaluée ici.",
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

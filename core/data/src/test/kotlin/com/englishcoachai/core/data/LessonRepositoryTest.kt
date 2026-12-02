@@ -53,7 +53,7 @@ class LessonRepositoryTest {
         users = UserRepository(db.userDao(), clock, prefs)
         lessons = LessonRepository(db.userDao(), db.contentDao(), db.activityDao(), users, clock)
         grammar = GrammarRepository(db.contentDao(), db.activityDao(), users, clock)
-        assessments = AssessmentRepository(db.userDao(), db.activityDao(), users, clock)
+        assessments = AssessmentRepository(db.userDao(), db.activityDao(), users, clock, com.englishcoachai.core.ai.TutorGateway(prefs, okhttp3.OkHttpClient(), com.englishcoachai.core.ai.offline.OfflineTutorProvider(), FakeAccessCodeStore(), clock))
         ContentSeeder(ctx, db.vocabularyDao(), db.contentDao(), prefs, clock).seed()
     }
 

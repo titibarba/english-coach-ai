@@ -39,6 +39,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
@@ -111,6 +113,16 @@ fun SettingsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             SectionTitle("Professeur IA")
             OutlinedTextField(backend, { backend = it }, Modifier.fillMaxWidth(), label = { Text("Adresse du serveur sécurisé (https://)") }, singleLine = true)
             Button(onClick = { vm.setBackendUrl(backend) }) { Text("Enregistrer l'adresse") }
+            val hasCode by vm.hasAccessCode.collectAsStateWithLifecycle()
+            var code by rememberSaveable { mutableStateOf("") }
+            OutlinedTextField(code, { code = it }, Modifier.fillMaxWidth().testTag("access_code"), singleLine = true,
+                label = { Text(if (hasCode) "Code d'accès (enregistré — saisir pour remplacer)" else "Code d'accès au serveur") },
+                visualTransformation = PasswordVisualTransformation())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { vm.saveAccessCode(code); code = "" }, enabled = code.isNotBlank()) { Text("Enregistrer le code") }
+                if (hasCode) OutlinedButton(onClick = { vm.saveAccessCode("") }) { Text("Supprimer") }
+            }
+            OutlinedButton(onClick = vm::testConnection, modifier = Modifier.fillMaxWidth()) { Text("Tester la connexion") }
             Text("Aucune clé d'API n'est stockée dans l'application : le serveur détient les secrets. Sans serveur, le professeur fonctionne en mode hors ligne.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(vm.usageSummary, style = MaterialTheme.typography.bodySmall)

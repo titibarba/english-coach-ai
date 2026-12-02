@@ -47,8 +47,12 @@ fun NavGraphBuilder.simulationScreen(onBack: () -> Unit, start: (ProfessionalSce
         EcScreen("Simulations professionnelles", onBack = onBack) { pad ->
             LazyColumn(contentPadding = pad, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
-                    PhaseNotice(8, "Jeu de rôle complet par le professeur IA et évaluation de fin de simulation : fluidité, vocabulaire, grammaire, " +
-                        "compréhension, professionnalisme et clarté. Sans serveur IA, l'interlocuteur suit un script hors ligne.")
+                    Text("Le professeur IA joue le client ou les participants. Touchez « Évaluer » en fin de simulation : fluidité, vocabulaire, " +
+                        "grammaire, compréhension, professionnalisme et clarté. Sans serveur IA, l'interlocuteur suit un script hors ligne.",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                item {
+                    PhaseNotice(8, "Scénarios supplémentaires (objections, refinancement, comité de crédit) et expressions du secteur.")
                 }
                 itemsIndexed(scenarios, key = { _, s -> s.id }) { i, s ->
                     ElevatedCard(Modifier.fillMaxWidth()) {

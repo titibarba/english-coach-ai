@@ -121,7 +121,8 @@ les exercices et thèmes ratés dans les leçons suivantes, jusqu'à ce qu'une b
 2. sinon `BackendAiProvider` (Retrofit) appelle le backend, qui détient la clé du fournisseur ;
 3. une erreur réseau, 429, 402 ou 5xx bascule automatiquement sur le hors ligne, avec un message clair dans l'interface.
 
-Changer de fournisseur IA = implémenter `ConversationalAiProvider` (ou changer le backend) sans toucher à l'UI.
+Changer de fournisseur IA = implémenter `ConversationalAiProvider` côté app, ou `LlmClient` côté serveur, sans toucher à l'UI.
+Le serveur de référence (`backend/`) appelle Claude par le SDK Java officiel : voir docs/BACKEND.md.
 Contexte minimal envoyé : mode, niveau, consigne de scénario, 5 erreurs récurrentes, 12 derniers messages.
 Ni nom, ni courriel, ni identifiant. Corrections : accumulées et présentées en **bilan** (automatique dès 3), pas à chaque message.
 
@@ -132,7 +133,7 @@ Ni nom, ni courriel, ni identifiant. Corrections : accumulées et présentées e
 - Export JSON complet, suppression des conversations, suppression des enregistrements audio.
 - Journalisation HTTP en debug seulement, sans contenu.
 
-## Tests (81)
+## Tests (101)
 pedagogy 15 (SM-2, séances, régularité) · database 6 · datastore 1 · ai 5 (backend simulé MockWebServer, erreurs, hors ligne,
 limiteur) · data 6 (contenu, révisions, conversation hors ligne, HTTPS, export/suppression) · notifications 3 ·
 evaluation 11 (banque, seuils, arrêt anticipé, hasard, plafonnement, absence de niveau global) · database +2 (migration v1 → v2) ·

@@ -19,6 +19,7 @@ rootProject.name = "EnglishCoachAI"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":app")
+include(":backend")
 include(":core:model", ":core:common", ":core:pedagogy", ":core:evaluation")
 include(":core:designsystem", ":core:database", ":core:datastore", ":core:data", ":core:ai", ":core:notifications")
 include(

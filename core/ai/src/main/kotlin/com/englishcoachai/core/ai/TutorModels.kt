@@ -53,6 +53,10 @@ sealed interface AiError {
     data object Network : AiError
     data object RateLimited : AiError
     data object QuotaExceeded : AiError
+    /** Code d'accès absent ou refusé par le serveur. */
+    data object Unauthorized : AiError
+    /** Le modèle a refusé de répondre à ce message. */
+    data object Refused : AiError
     data class Server(val code: Int) : AiError
     data class Unexpected(val message: String) : AiError
 }
@@ -66,4 +70,21 @@ sealed interface AiResult<out T> {
 interface ConversationalAiProvider {
     val id: String
     suspend fun reply(request: TutorRequest): AiResult<TutorReply>
+}
+
+/** Critère d'évaluation de fin de séance ; [score] null = pas assez d'éléments pour juger. */
+data class CriterionScore(val key: String, val labelFr: String, val score: Int?, val commentFr: String)
+
+data class SessionEvaluation(val criteria: List<CriterionScore>, val strengthsFr: List<String>, val improvementsFr: List<String>)
+
+data class WritingCorrection(val original: String, val corrected: String, val explanationFr: String)
+
+data class WritingEvaluation(val level: com.englishcoachai.core.model.CefrLevel?, val rationaleFr: String, val corrections: List<WritingCorrection>)
+
+data class ConnectionInfo(val usedTokensToday: Long, val dailyTokenBudget: Long)
+
+/** Code d'accès au serveur, saisi par l'utilisateur et stocké chiffré sur l'appareil. */
+interface AccessCodeStore {
+    fun get(): String?
+    fun set(code: String?)
 }

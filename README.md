@@ -6,12 +6,13 @@ Interface en français, apprentissage en anglais, fonctionnement hors ligne, pro
 | Document | Contenu |
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, couches, données, sécurité, décisions |
-| [docs/API.md](docs/API.md) | Contrat du backend IA (aucune clé dans l'APK) |
+| [docs/API.md](docs/API.md) | Contrat du serveur IA (aucune clé dans l'APK) |
+| [docs/BACKEND.md](docs/BACKEND.md) | Déployer le serveur IA (Cloud Run), coûts, sécurité |
 | [docs/SETUP.md](docs/SETUP.md) | Compiler, tester, installer, signer |
 | [docs/PHASES.md](docs/PHASES.md) | État d'avancement réel par phase |
 
 ```bash
-./gradlew test            # 81 tests automatisés
+./gradlew test            # 101 tests automatisés (application + serveur)
 ./gradlew assembleDebug   # APK installable : app/build/outputs/apk/debug/app-debug.apk
 ./gradlew bundleRelease   # AAB : app/build/outputs/bundle/release/app-release.aab
 ```

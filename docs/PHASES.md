@@ -41,16 +41,31 @@ Légende : ✅ implémenté et testé · 🟡 partiel · ⏳ à faire
   - l'étape est validée par l'utilisateur, pas par une analyse de ses réponses ;
   - pas de notion de retard : la leçon suivante est toujours la prochaine non terminée, quelle que soit la date (choix volontaire, pour ne pas culpabiliser).
 
+## Phase 5 — Professeur IA conversationnel ✅
+- ✅ Serveur sécurisé (`backend/`, Kotlin + Ktor, SDK Java d'Anthropic) :
+  - modèle `claude-opus-5-5`, réponses JSON garanties par un schéma, consignes pédagogiques mises en cache ;
+  - repli côté serveur en cas de refus, codes d'accès, limite par minute et budget quotidien par code ;
+  - aucune conversation stockée ni journalisée ; Dockerfile et guide Cloud Run.
+- ✅ Professeur réel dans l'application, une question à la fois, adapté au niveau de travail. Il tient les rôles des simulations
+  et reçoit les erreurs récurrentes. Ses corrections sont regroupées en bilan et alimentent l'historique.
+- ✅ « Évaluer » en fin de séance : 6 critères notés de 1 à 5, « Non évalué » faute d'éléments, points forts et points à travailler, évaluation conservée.
+- ✅ Courriel du test de positionnement noté par l'IA ; le niveau remplace l'auto-évaluation (méthode « Évalué par l'IA »).
+- ✅ Code d'accès chiffré par l'Android Keystore, bouton « Tester la connexion », message clair pour chaque erreur.
+  Repli hors ligne pour la conversation, jamais pour les évaluations.
+- Limites honnêtes :
+  - testé uniquement contre un serveur simulé : aucun appel réel à Claude n'a été fait dans l'environnement de développement (pas de clé) ;
+  - la qualité réelle des corrections et le respect des consignes restent à vérifier après le déploiement ;
+  - l'évaluation porte sur les messages écrits (la voix arrive en phase 6).
+
 ## Ce qui reste (signalé dans l'app par un encart « En développement — phase N »)
 - ⏳ **Phase 3** : génération du plan personnalisé, cours guidé avec minuterie, reprise d'un cours interrompu, `LessonProgress`.
 - 🟡 **Phase 4** :
   - vocabulaire ✅ ;
   - exercices de grammaire interactifs ✅ (44 exercices : choix multiple, phrase à corriger, remise en ordre) ;
   - à faire ⏳ : bibliothèque élargie (C1), listes de vocabulaire personnalisées créées par l'utilisateur, ajout de mots.
-- 🟡 **Phase 5** : client, contrat et repli ✅ ; backend de référence ⏳ ; évaluation de fin de séance ⏳ ; prompts du professeur ⏳.
 - ⏳ **Phase 6** : enregistrement, réécoute, reconnaissance vocale, comparaison mot à mot, conversation vocale (consentement préalable).
 - ⏳ **Phase 7** : bibliothèque audio originale (3 vitesses, plusieurs accents) et questions.
-- 🟡 **Phase 8** : 31 termes financiers et 5 scénarios ✅ ; évaluation des simulations ⏳ ; expressions supplémentaires ⏳.
+- 🟡 **Phase 8** : 31 termes financiers et 5 scénarios ✅ ; évaluation des simulations ✅ (phase 5) ; expressions et scénarios supplémentaires ⏳.
 - 🟡 **Phase 9** : statistiques et graphiques ✅ ; évaluation hebdomadaire et rapport mensuel ⏳.
 - ⏳ **Phase 10** : tests instrumentés sur appareil réel, profilage, signature finale.
 
