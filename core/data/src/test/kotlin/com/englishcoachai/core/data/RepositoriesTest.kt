@@ -97,6 +97,27 @@ class RepositoriesTest {
         assertEquals("un mot raté n'est pas compté comme appris", 1, repo.observeLearnedCount().first())
     }
 
+    @Test fun customListsAndWords() = runTest {
+        seeder().seed()
+        val repo = VocabularyRepository(db.vocabularyDao(), db.activityDao(), users, clock)
+        val listId = repo.createList("Réunion du lundi")
+        assertEquals(listId, repo.createList("Réunion du lundi"))
+        val wordId = repo.addCustomWord("Pipeline review", "Revue des dossiers en cours", "", "Let's start the pipeline review.", listId)
+        assertEquals(wordId, repo.addCustomWord("pipeline review", "doublon", "", "", null))
+        val existing = db.vocabularyDao().observe(VocabularyCategory.FINANCE, "").first().first()
+        repo.addToList(listId, existing.id)
+        val list = repo.lists.first().first { it.id == listId }
+        assertEquals(2, list.items.size)
+        assertEquals(2, repo.reviewQueueForList(listId).size)
+        repo.review(wordId, RecallQuality.EASY)
+        assertEquals("un mot révisé n'est plus dû", 1, repo.reviewQueueForList(listId).size)
+        repo.deleteList(listId)
+        assertTrue(repo.lists.first().none { it.id == listId })
+        assertTrue("la liste système est protégée", repo.lists.first().any { it.isSystem })
+        repo.deleteList(repo.lists.first().first { it.isSystem }.id)
+        assertTrue(repo.lists.first().any { it.isSystem })
+    }
+
     @Test fun skillsWithoutAssessmentAreNotRated() = runTest {
         users.ensureProfileId()
         val levels = users.skillLevels.first()

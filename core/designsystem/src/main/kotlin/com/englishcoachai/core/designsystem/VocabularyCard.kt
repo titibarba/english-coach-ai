@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -92,7 +93,7 @@ fun rememberSpeaker(): Speaker {
 }
 
 @Composable
-fun VocabularyCard(item: VocabularyItem, speaker: Speaker?, modifier: Modifier = Modifier) {
+fun VocabularyCard(item: VocabularyItem, speaker: Speaker?, modifier: Modifier = Modifier, onAddToList: (() -> Unit)? = null) {
     var expanded by rememberSaveable(item.id) { mutableStateOf(false) }
     Card(
         onClick = { expanded = !expanded }, modifier = modifier.fillMaxWidth(),
@@ -104,7 +105,10 @@ fun VocabularyCard(item: VocabularyItem, speaker: Speaker?, modifier: Modifier =
                     Text(item.term, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(item.ipa, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                LevelBadge(item.level)
+                if (!item.category.name.equals("CUSTOM")) LevelBadge(item.level)
+                if (onAddToList != null) IconButton(onClick = onAddToList) {
+                    Icon(Icons.AutoMirrored.Outlined.PlaylistAdd, contentDescription = "Ajouter « ${item.term} » à une liste")
+                }
                 if (speaker != null) IconButton(onClick = { speaker.speak(item.term) }) {
                     Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = "Écouter ${item.term}")
                 }
@@ -112,8 +116,8 @@ fun VocabularyCard(item: VocabularyItem, speaker: Speaker?, modifier: Modifier =
             Text(item.translationFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
             AnimatedVisibility(expanded) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
-                    Text(item.definition, style = MaterialTheme.typography.bodyMedium)
-                    Text("« ${item.example} »", style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
+                    if (item.definition.isNotBlank()) Text(item.definition, style = MaterialTheme.typography.bodyMedium)
+                    if (item.example.isNotBlank()) Text("« ${item.example} »", style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
                     Text(if (item.isMastered) "Maîtrisé" else if (item.isLearned) "En apprentissage" else "Nouveau",
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (item.isLearned) LinearProgressIndicator(

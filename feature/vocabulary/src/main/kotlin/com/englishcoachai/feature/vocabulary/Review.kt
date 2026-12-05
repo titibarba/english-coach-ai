@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
 
-@Serializable data class VocabularyReviewRoute(val category: String? = null)
+@Serializable data class VocabularyReviewRoute(val category: String? = null, val listId: Long = -1)
 
 data class ReviewUiState(
     val loading: Boolean = true,
@@ -64,11 +64,17 @@ data class ReviewUiState(
 
 @HiltViewModel
 class ReviewViewModel @Inject constructor(savedState: SavedStateHandle, private val repo: VocabularyRepository) : ViewModel() {
-    private val category = savedState.toRoute<VocabularyReviewRoute>().category?.let { runCatching { VocabularyCategory.valueOf(it) }.getOrNull() }
+    private val route = savedState.toRoute<VocabularyReviewRoute>()
+    private val category = route.category?.let { runCatching { VocabularyCategory.valueOf(it) }.getOrNull() }
     private val _state = MutableStateFlow(ReviewUiState())
     val state: StateFlow<ReviewUiState> = _state
 
-    init { viewModelScope.launch { _state.value = ReviewUiState(loading = false, queue = repo.reviewQueue(SESSION_SIZE, category)) } }
+    init {
+        viewModelScope.launch {
+            val queue = if (route.listId > 0) repo.reviewQueueForList(route.listId, SESSION_SIZE) else repo.reviewQueue(SESSION_SIZE, category)
+            _state.value = ReviewUiState(loading = false, queue = queue)
+        }
+    }
 
     fun reveal() = _state.update { it.copy(revealed = true) }
 

@@ -174,7 +174,7 @@ fun AppNavHost(nav: NavHostController, startWithOnboarding: Boolean) {
             nav.navigate(ListeningExerciseRoute(code)) { popUpTo<ListeningRoute>() }
         }) { nav.navigate(TutorChatRoute(TutorMode.LISTENING.name)) }
         grammarScreen(back) { topic -> nav.navigate(GrammarPracticeRoute(topic)) }
-        vocabularyScreens(back) { category -> nav.navigate(VocabularyReviewRoute(category?.name)) }
+        vocabularyScreens(back, openReview = { category -> nav.navigate(VocabularyReviewRoute(category?.name)) }, openListReview = { id -> nav.navigate(VocabularyReviewRoute(listId = id)) })
         financeScreen(back, openReview = { nav.navigate(VocabularyReviewRoute(VocabularyCategory.FINANCE.name)) }, openSimulations = { nav.navigate(SimulationRoute) })
         simulationScreen(back) { s -> nav.navigate(TutorChatRoute(s.mode.name, scenarioId = s.id)) }
         historyScreen(back) { s -> nav.navigate(TutorChatRoute(s.mode.name, sessionId = s.id)) }

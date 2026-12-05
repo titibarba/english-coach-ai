@@ -62,6 +62,12 @@ interface VocabularyDao {
     @Query("DELETE FROM vocabulary_list_item WHERE listId = :listId AND vocabularyId = :vocabularyId")
     suspend fun removeFromList(listId: Long, vocabularyId: Long)
     @Query("SELECT * FROM vocabulary_list WHERE name = :name") suspend fun getListByName(name: String): VocabularyListEntity?
+    @Query("SELECT * FROM vocabulary_item WHERE term = :term COLLATE NOCASE") suspend fun getByTerm(term: String): VocabularyItemEntity?
+    @Query("DELETE FROM vocabulary_list WHERE id = :id AND isSystem = 0") suspend fun deleteList(id: Long)
+    @Query("""SELECT v.* FROM vocabulary_item v INNER JOIN vocabulary_list_item l ON l.vocabularyId = v.id
+              WHERE l.listId = :listId AND (v.nextReviewAt IS NULL OR v.nextReviewAt <= :now)
+              ORDER BY CASE WHEN v.nextReviewAt IS NULL THEN 1 ELSE 0 END, v.nextReviewAt, v.easeFactor LIMIT :limit""")
+    suspend fun dueInList(listId: Long, now: Long, limit: Int): List<VocabularyItemEntity>
     @Transaction @Query("SELECT * FROM vocabulary_list ORDER BY isSystem DESC, name")
     fun observeLists(): Flow<List<VocabularyListWithItems>>
 }

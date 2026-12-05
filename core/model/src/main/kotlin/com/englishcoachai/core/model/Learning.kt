@@ -185,3 +185,5 @@ data class ListeningExercise(
 )
 
 data class ListeningResult(val code: String, val level: CefrLevel, val score: Float, val atMillis: Long)
+
+data class VocabularyList(val id: Long, val name: String, val isSystem: Boolean, val items: List<VocabularyItem>)
