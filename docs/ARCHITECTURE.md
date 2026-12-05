@@ -135,6 +135,12 @@ les exercices et thèmes ratés dans les leçons suivantes, jusqu'à ce qu'une b
   La dictée de la conversation vocale ne conserve aucun audio.
 - **Lecture des réponses du professeur** : vitesse 0,8 aux niveaux A, 0,9 en B1, 1,0 au-delà ; bouton « Répéter plus lentement ».
 
+## Compréhension orale et suivi (phases 7 et 9)
+- **Dialogues** : stockés dans `listening_exercise`. Les choix de réponse sont mélangés au chargement, de façon déterministe par code d'exercice.
+- **Résultats** : écoute (type `LISTENING`) et évaluations hebdomadaires (type `WEEKLY`) sont rangées dans la table `assessment`, ce qui évite une migration.
+- **Progression d'écoute** : `ListeningProgression` (pur) fixe le niveau à partir du niveau de travail et des 3 derniers scores, puis va du plus lent au plus rapide.
+- **Rapports** : `ReportBuilder` (pur) construit le bilan d'une période et sa comparaison avec la période précédente ; `ReportRepository` l'alimente.
+
 ## Professeur IA
 `TutorGateway` est le point d'entrée unique :
 1. sans serveur configuré, sans consentement ou au-delà de la limite locale (20 requêtes/min) → professeur **hors ligne** scripté ;
@@ -153,11 +159,13 @@ Ni nom, ni courriel, ni identifiant. Corrections : accumulées et présentées e
 - Export JSON complet, suppression des conversations, suppression des enregistrements audio.
 - Journalisation HTTP en debug seulement, sans contenu.
 
-## Tests (114)
-pedagogy 15 (SM-2, séances, régularité) · database 6 · datastore 1 · ai 5 (backend simulé MockWebServer, erreurs, hors ligne,
-limiteur) · data 6 (contenu, révisions, conversation hors ligne, HTTPS, export/suppression) · notifications 3 ·
-evaluation 11 (banque, seuils, arrêt anticipé, hasard, plafonnement, absence de niveau global) · database +2 (migration v1 → v2) ·
-data +2 (accueil, enregistrement de l'évaluation, réévaluation) ·
-pedagogy +9 (génération du plan, personnalisation, reprise, prolongation, vérification, sélection) ·
-data +5 (plan par défaut, reprise, temps sans double comptage, régénération après réévaluation, erreurs résolues) ·
-app 16 (navigation, accueil et test complet, cours guidé complet avec interruption et reprise, 4 formats d'écran, captures).
+## Tests (128)
+| Module | Tests | Ce qui est vérifié |
+|---|---|---|
+| core/pedagogy | 37 | SM-2, séances, plan de 12 semaines, sélection d'exercices, prononciation et audio, progression d'écoute, rapports |
+| core/evaluation | 11 | Test de positionnement : banque, seuils, hasard, plafonnement, aucun niveau global |
+| core/database | 9 | Requêtes Room, migrations v1 → v2 → v3 |
+| core/data | 24 | Dépôts, chargement du contenu, intégration avec le serveur simulé, leçons, écoute, rapports, confidentialité |
+| core/ai · notifications · datastore | 9 | Client du serveur, repli hors ligne, rappels, préférences |
+| app | 25 | Parcours de bout en bout (Hilt et Robolectric), formats d'écran, mode sombre, grands caractères, captures |
+| backend | 13 | Requête Claude, erreurs, authentification, quotas, routes |

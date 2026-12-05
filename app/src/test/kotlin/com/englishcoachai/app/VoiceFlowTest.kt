@@ -36,6 +36,24 @@ class VoiceFlowTest : AppTestBase() {
     override fun beforeLaunch() {
         shadowOf(ApplicationProvider.getApplicationContext<Application>()).grantPermissions(Manifest.permission.RECORD_AUDIO)
         engine.nextHypotheses = listOf("I sink the third payment is due this month")
+        engine.failFileRecognition = false
+    }
+
+    @Test fun fileRecognitionFailureOffersLiveMode() {
+        runBlocking { prefs.setVoiceRecordingConsent(true) }
+        engine.failFileRecognition = true
+        engine.nextHypotheses = listOf("thank you for thinking of me")
+        compose.onNodeWithTag("nav_PRACTICE").performClick()
+        compose.onNodeWithText("Prononciation").performClick()
+        compose.waitUntil(10_000) { hasText("« th » sourd") }
+        compose.onNodeWithText("« th » sourd", substring = true).performClick()
+        compose.waitUntil(10_000) { enabled("record_button") }
+        compose.onNodeWithTag("record_button").performClick()
+        compose.waitUntil(10_000) { has("retry_live") }
+        assertTrue("l'enregistrement reste réécoutable", has("replay"))
+        compose.onNodeWithTag("retry_live").performScrollTo().performClick()
+        compose.waitUntil(10_000) { has("drill_result") }
+        assertTrue(engine.dictations >= 1)
     }
 
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()

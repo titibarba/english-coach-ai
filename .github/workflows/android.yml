@@ -25,6 +25,9 @@ jobs:
       - name: Tests (application et serveur)
         run: ./gradlew test --stacktrace
 
+      - name: Analyse statique (lint)
+        run: ./gradlew lintDebug
+
       - name: APK debug et AAB release
         run: ./gradlew assembleDebug bundleRelease
 

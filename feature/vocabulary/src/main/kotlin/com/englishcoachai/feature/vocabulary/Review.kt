@@ -108,8 +108,7 @@ fun ReviewScreen(s: ReviewUiState, onReveal: () -> Unit, onGrade: (RecallQuality
                     Button(onClick = onBack) { Text("Terminer") }
                 }
                 else -> {
-                    val item = s.current!!
-                    AnimatedContent(item.id, label = "card") { _ ->
+                    AnimatedContent(s.current!!, contentKey = { it.id }, label = "card") { item ->
                         Card(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(24.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(item.term, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)

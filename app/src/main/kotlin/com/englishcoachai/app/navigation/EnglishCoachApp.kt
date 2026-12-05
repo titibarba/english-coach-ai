@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -108,6 +109,8 @@ fun EnglishCoachApp(startWithOnboarding: Boolean = false, nav: NavHostController
     // Pas de navigation globale pendant l'accueil et le test : l'utilisateur reste concentré.
     val immersive = destination?.let { it.hasRoute(OnboardingRoute::class) || it.hasRoute(AssessmentRoute::class) } ?: startWithOnboarding
     val defaultType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfo())
+    // Grands caractères : seul l'onglet actif garde son libellé ; les autres sont décrits pour TalkBack.
+    val compactLabels = LocalDensity.current.fontScale > 1.3f
     NavigationSuiteScaffold(
         layoutType = if (immersive) NavigationSuiteType.None else defaultType,
         navigationSuiteItems = {
@@ -116,7 +119,8 @@ fun EnglishCoachApp(startWithOnboarding: Boolean = false, nav: NavHostController
                 item(
                     selected = selected,
                     onClick = { nav.navigateTopLevel(d) },
-                    icon = { Icon(if (selected) d.selectedIcon else d.icon, contentDescription = null) },
+                    alwaysShowLabel = !compactLabels,
+                    icon = { Icon(if (selected) d.selectedIcon else d.icon, contentDescription = if (compactLabels && !selected) d.label else null) },
                     label = { Text(d.label, maxLines = 1, softWrap = false, style = androidx.compose.material3.MaterialTheme.typography.labelSmall) },
                     modifier = Modifier.testTag("nav_${d.name}"),
                 )

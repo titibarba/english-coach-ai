@@ -52,7 +52,7 @@ fun NavGraphBuilder.simulationScreen(onBack: () -> Unit, start: (ProfessionalSce
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 item {
-                    PhaseNotice(8, "Scénarios supplémentaires (objections, refinancement, comité de crédit) et expressions du secteur.")
+                    Text("${scenarios.size} scénarios, du premier contact client au comité de crédit.", style = MaterialTheme.typography.labelMedium)
                 }
                 itemsIndexed(scenarios, key = { _, s -> s.id }) { i, s ->
                     ElevatedCard(Modifier.fillMaxWidth()) {

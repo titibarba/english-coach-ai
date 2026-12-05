@@ -3,9 +3,11 @@ package com.englishcoachai.app
 import android.graphics.Bitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import org.junit.Test
@@ -40,6 +42,16 @@ class ScreenSizeTest : AppTestBase() {
     @Test @Config(qualifiers = "w360dp-h800dp-xxhdpi") fun phone() = tour("phone")
     @Test @Config(qualifiers = "w320dp-h568dp-hdpi") fun smallPhone() = tour("small")
     @Test @Config(qualifiers = "w1280dp-h800dp-land-mdpi") fun tabletLandscape() = tour("tablet")
+    /** Accessibilité : grands caractères (150 %) sur un téléphone. */
+    @Test @Config(qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 1.5f) fun largeFont() {
+        shot("a11y_01_dashboard")
+        compose.onNodeWithTag("nav_PRACTICE").performClick(); shot("a11y_02_pratique")
+        compose.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("Cours du jour"))
+        compose.onNodeWithText("Cours du jour").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("lesson_start").fetchSemanticsNodes().isNotEmpty() }
+        shot("a11y_03_cours")
+    }
+
     @Test @Config(qualifiers = "w360dp-h800dp-night-xxhdpi") fun phoneDarkMode() {
         shot("dark_01_dashboard")
         compose.onNodeWithTag("nav_TUTOR").performClick()

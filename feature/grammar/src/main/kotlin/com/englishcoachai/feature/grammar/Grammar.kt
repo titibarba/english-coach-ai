@@ -108,7 +108,6 @@ fun NavGraphBuilder.grammarScreen(onBack: () -> Unit, openTopic: (String) -> Uni
                         modifier = Modifier.fillMaxWidth().clickable { openTopic(t.topic) },
                     )
                 }
-                item { PhaseNotice(4, "Bibliothèque élargie par niveau et exercices générés par le professeur IA à partir de vos erreurs.") }
             }
         }
     }

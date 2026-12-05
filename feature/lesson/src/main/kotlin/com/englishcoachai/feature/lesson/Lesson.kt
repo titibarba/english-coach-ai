@@ -1,5 +1,6 @@
 package com.englishcoachai.feature.lesson
 
+import com.englishcoachai.core.designsystem.ChipRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -126,7 +127,7 @@ fun LessonOverviewScreen(s: LessonOverview, onDuration: (Int) -> Unit, onBack: (
                 }
             }
             SectionTitle("Durée de la séance")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChipRow {
                 SessionPlanner.PRESET_DURATIONS.forEach { m -> FilterChip(s.minutes == m, { onDuration(m) }, { Text("$m min") }) }
             }
             SectionTitle("Déroulement")

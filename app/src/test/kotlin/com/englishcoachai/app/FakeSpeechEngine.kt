@@ -21,6 +21,8 @@ class FakeSpeechEngine : SpeechEngine {
     var nextHypotheses: List<String> = listOf("I sink the third payment is due this month")
     var recordCalls = 0
     var dictations = 0
+    /** Simule un service vocal qui ne gère pas la reconnaissance à partir d'un fichier. */
+    var failFileRecognition = false
     override val supportsRecording = true
     override fun isRecognitionAvailable() = true
 
@@ -38,7 +40,9 @@ class FakeSpeechEngine : SpeechEngine {
         val samples = audio()
         outFile.parentFile?.mkdirs(); outFile.writeBytes(WavWriter.toBytes(samples, 16_000))
         emit(SpeechEvent.Processing)
-        emit(SpeechEvent.Result(nextHypotheses, 0.82f, outFile, AudioAnalyzer.analyze(samples, 16_000)))
+        val stats = AudioAnalyzer.analyze(samples, 16_000)
+        if (failFileRecognition) emit(SpeechEvent.Error(com.englishcoachai.core.speech.SpeechError.OTHER, outFile, stats))
+        else emit(SpeechEvent.Result(nextHypotheses, 0.82f, outFile, stats))
     }
 
     override fun dictate(): Flow<SpeechEvent> = flow {

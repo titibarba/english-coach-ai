@@ -75,19 +75,38 @@ Légende : ✅ implémenté et testé · 🟡 partiel · ⏳ à faire
   - un test d'interface vocal a échoué de façon intermittente (environ 1 exécution sur 20, non reproduit ensuite).
     Une situation de concurrence réelle a été corrigée (message dicté avant la création de la séance) et les délais d'attente des tests ont été allongés.
 
-## Ce qui reste (signalé dans l'app par un encart « En développement — phase N »)
-- ⏳ **Phase 3** : génération du plan personnalisé, cours guidé avec minuterie, reprise d'un cours interrompu, `LessonProgress`.
-- 🟡 **Phase 4** :
-  - vocabulaire ✅ ;
-  - exercices de grammaire interactifs ✅ (44 exercices : choix multiple, phrase à corriger, remise en ordre) ;
-  - à faire ⏳ : bibliothèque élargie (C1), listes de vocabulaire personnalisées créées par l'utilisateur, ajout de mots.
-- ⏳ **Phase 7** : bibliothèque audio originale (3 vitesses, plusieurs accents) et questions.
-- 🟡 **Phase 8** : 31 termes financiers et 5 scénarios ✅ ; évaluation des simulations ✅ (phase 5) ; expressions et scénarios supplémentaires ⏳.
-- 🟡 **Phase 9** : statistiques et graphiques ✅ ; évaluation hebdomadaire et rapport mensuel ⏳.
-- ⏳ **Phase 10** : tests instrumentés sur appareil réel, profilage, signature finale.
+## Phase 7 — Compréhension orale ✅
+- ✅ 12 dialogues originaux couvrant tous ces critères :
+  - niveaux A2, B1, B2 et C1 ;
+  - vitesses lente, normale et rapide ;
+  - accents canadien, américain, britannique et australien ;
+  - contextes du quotidien, du travail et de la finance.
+- ✅ Lecture à deux voix par la synthèse vocale de l'appareil, réécoute illimitée, 3 questions, correction, transcription après réponse.
+- ✅ Progression automatique : le niveau s'ajuste selon les 3 derniers résultats, du plus lent au plus rapide.
+- Limite : l'accent dépend des voix installées sur le téléphone (voix canadienne utilisée sinon, avec un message).
 
-## Limites connues
-- Aucun émulateur dans l'environnement de build : l'interface est testée avec Robolectric (JVM), pas sur un appareil physique.
-  La build release minifiée (R8) compile, mais elle n'a pas été exécutée ; un essai sur téléphone est recommandé avant publication.
-- Sans backend configuré, le professeur est scripté : il ne corrige pas et ne comprend pas vos réponses (l'app l'indique).
-- APK debug de 41 Mo (bibliothèques natives SQLCipher pour 4 architectures) ; l'AAB release fait 14 Mo, et Play Store ne livre que l'architecture du téléphone.
+## Phase 4 (fin) et phase 8 (fin) ✅
+- ✅ Listes de vocabulaire personnelles, mots ajoutés par l'apprenant, révision par liste.
+- ✅ 18 expressions du secteur hypothécaire (lock in a rate, break a mortgage, HELOC…).
+- ✅ 3 scénarios avancés (objections, refinancement, comité de crédit), intégrés aux semaines 10 à 12.
+
+## Phase 9 — Suivi de la progression ✅
+- ✅ Évaluation hebdomadaire de 8 questions (vocabulaire déjà vu, grammaire ciblée), proposée sur le tableau de bord.
+- ✅ Bilan hebdomadaire et rapport mensuel, comparés à la période précédente et partageables en texte.
+- ✅ Courbes de progression en conversation (notes de l'IA) et en compréhension orale.
+
+## Phase 10 — Qualité et livraison ✅
+- ✅ Lint Android : 0 erreur sur les 25 modules. Les avertissements restants sont des mises à jour de versions de dépendances disponibles.
+- ✅ Accessibilité : écrans vérifiés en police à 150 %.
+  - Les rangées de puces passent à la ligne.
+  - La barre de navigation n'affiche plus que le libellé de l'onglet actif, avec une description vocale pour les autres.
+- ✅ Bascule de la reconnaissance vocale en mode direct si le service ne prend pas en charge les fichiers.
+- ✅ Intégration continue GitHub Actions : tests, lint, APK et AAB ; documents PRIVACY.md et PUBLISHING.md.
+
+## Limites connues et suites possibles
+- **Aucun test sur un téléphone réel dans l'environnement de développement.** Micro, reconnaissance vocale, voix de synthèse,
+  notifications et build release minifié (R8) sont à vérifier sur votre appareil.
+- **Le professeur IA n'a jamais été appelé pour de vrai** (pas de clé ici) : qualité des réponses à valider après le déploiement du serveur.
+- **Profil CECRL** : l'expression orale, la prononciation et la fluidité restent auto-évaluées ; les mesures vocales sont présentées à part.
+- **Grammaire** : pas d'exercices générés par l'IA à partir de vos erreurs ; la bibliothèque est fixe (44 exercices).
+- **Publication** : la signature de release (clé de téléversement) reste à créer par vous (voir PUBLISHING.md).

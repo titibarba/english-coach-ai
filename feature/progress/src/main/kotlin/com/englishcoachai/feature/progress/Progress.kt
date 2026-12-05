@@ -1,5 +1,6 @@
 package com.englishcoachai.feature.progress
 
+import com.englishcoachai.core.designsystem.ChipRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -104,7 +105,7 @@ fun ProgressScreen(
 ) {
     EcScreen("Progression", actions = { IconButton(onClick = openHistory) { Icon(Icons.Outlined.History, "Historique") } }) { pad ->
         Column(Modifier.verticalScroll(rememberScrollState()).padding(pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChipRow {
                 ChartPeriod.entries.forEach { p -> FilterChip(p == period, { onPeriod(p) }, { Text(p.labelFr) }) }
             }
             val totalSec = series.sumOf { it.secondsSpent.toLong() }

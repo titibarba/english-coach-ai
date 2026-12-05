@@ -1,5 +1,6 @@
 package com.englishcoachai.feature.pronunciation
 
+import com.englishcoachai.core.designsystem.ChipRow
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -94,6 +95,8 @@ data class DrillUi(
     val audioPath: String? = null,
     val error: String? = null,
     val playing: Boolean = false,
+    /** Vrai si la reconnaissance à partir du fichier a échoué : on propose le mode direct. */
+    val offerLive: Boolean = false,
 )
 
 @HiltViewModel
@@ -120,14 +123,14 @@ class DrillViewModel @Inject constructor(
 
     fun acceptConsent() = viewModelScope.launch { prefs.setVoiceRecordingConsent(true) }
 
-    fun record() {
+    fun record(live: Boolean = false) {
         if (_ui.value.phase == RecordPhase.LISTENING) { engine.stop(); return }
         val file = repo.newAudioFile()
         val target = target
         _ui.update { it.copy(phase = RecordPhase.LISTENING, level = 0f, partial = "", result = null, error = null, audioPath = null) }
         job?.cancel()
         job = viewModelScope.launch {
-            engine.recordAndRecognize(file).collect { e ->
+            (if (live) engine.dictate() else engine.recordAndRecognize(file)).collect { e ->
                 when (e) {
                     is SpeechEvent.Level -> _ui.update { it.copy(level = e.value) }
                     is SpeechEvent.Partial -> _ui.update { it.copy(partial = e.text) }
@@ -138,7 +141,9 @@ class DrillViewModel @Inject constructor(
                         _ui.update { it.copy(phase = RecordPhase.RESULT, result = result, audioPath = e.audioFile?.takeIf { f -> f.exists() }?.absolutePath) }
                     }
                     is SpeechEvent.Error -> _ui.update {
-                        it.copy(phase = RecordPhase.ERROR, error = e.error.messageFr, audioPath = e.audioFile?.takeIf { f -> f.exists() }?.absolutePath)
+                        it.copy(phase = RecordPhase.ERROR, error = e.error.messageFr, audioPath = e.audioFile?.takeIf { f -> f.exists() }?.absolutePath,
+                            // Audio enregistré mais transcription impossible : le service ne gère pas la reconnaissance sur fichier.
+                            offerLive = !live && e.audioFile != null && e.stats?.hasSpeech == true)
                     }
                 }
             }
@@ -187,7 +192,7 @@ private fun DrillScreen(vm: DrillViewModel, ui: DrillUi, consent: Boolean?, hist
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 d.words.forEach { w -> AssistChip(onClick = { speaker.speak(w.replace(Regex("[↗↘]"), ""), 0.8f) }, label = { Text(w) }) }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChipRow {
                 d.sentences.indices.forEach { i -> FilterChip(ui.sentenceIndex == i, { vm.selectSentence(i) }, { Text("Phrase ${i + 1}") }) }
             }
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
@@ -201,7 +206,7 @@ private fun DrillScreen(vm: DrillViewModel, ui: DrillUi, consent: Boolean?, hist
             }
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val listening = ui.phase == RecordPhase.LISTENING
-                FilledIconButton(onClick = ::start, enabled = consent != null && ui.phase != RecordPhase.PROCESSING, modifier = Modifier.size(72.dp).testTag("record_button")) {
+                FilledIconButton(onClick = { start() }, enabled = consent != null && ui.phase != RecordPhase.PROCESSING, modifier = Modifier.size(72.dp).testTag("record_button")) {
                     Icon(if (listening) Icons.Filled.Stop else Icons.Filled.Mic, contentDescription = if (listening) "Arrêter" else "Lire la phrase à voix haute", modifier = Modifier.size(36.dp))
                 }
                 when (ui.phase) {
@@ -211,7 +216,14 @@ private fun DrillScreen(vm: DrillViewModel, ui: DrillUi, consent: Boolean?, hist
                         Text(ui.partial.ifBlank { "Je vous écoute… l'écoute s'arrête après un silence." }, style = MaterialTheme.typography.bodySmall)
                     }
                     RecordPhase.PROCESSING -> Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(20.dp)); Text("  Analyse…") }
-                    RecordPhase.ERROR -> Text(ui.error.orEmpty(), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("drill_error"))
+                    RecordPhase.ERROR -> {
+                        Text(ui.error.orEmpty(), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("drill_error"))
+                        if (ui.offerLive) {
+                            Text("Votre enregistrement est conservé pour la réécoute. La reconnaissance directe fonctionne sur plus d'appareils, " +
+                                "mais ne mesure pas le débit ni les pauses.", style = MaterialTheme.typography.bodySmall)
+                            OutlinedButton(onClick = { vm.record(live = true) }, modifier = Modifier.testTag("retry_live")) { Text("Réessayer en mode direct") }
+                        }
+                    }
                     RecordPhase.RESULT -> Unit
                 }
             }

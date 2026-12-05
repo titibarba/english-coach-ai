@@ -1,5 +1,6 @@
 package com.englishcoachai.feature.progress
 
+import com.englishcoachai.core.designsystem.ChipRow
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -192,7 +193,7 @@ private fun ReportScreen(vm: ReportViewModel, onBack: () -> Unit) {
         }) { Icon(Icons.Outlined.Share, "Partager le rapport") }
     }) { pad ->
         Column(Modifier.verticalScroll(rememberScrollState()).padding(pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChipRow {
                 (0..2).forEach { i ->
                     FilterChip(o == i, { vm.offset.value = i }, {
                         Text(if (i == 0) (if (vm.monthly) "Ce mois-ci" else "Cette semaine") else if (vm.monthly) "−$i mois" else "−$i sem.", maxLines = 1)

@@ -1,18 +1,46 @@
 # English Coach AI
 
-Application Android native de formation à l'anglais pour un professionnel francophone du financement hypothécaire au Québec.
-Interface en français, apprentissage en anglais, fonctionnement hors ligne, professeur IA via un backend sécurisé.
+![Android CI](https://github.com/titibarba/english-coach-ai/actions/workflows/android.yml/badge.svg)
 
+Application Android native pour apprendre l'anglais au quotidien. Elle est pensée pour un professionnel francophone du financement hypothécaire au Québec.
+L'interface est en français et l'apprentissage se fait en anglais. Les leçons fonctionnent hors ligne, et un professeur IA est disponible via un serveur sécurisé.
+
+## Fonctionnalités
+- **Accueil et test de positionnement** : 8 compétences évaluées séparément ; jamais de niveau global tiré d'un test écrit, jamais de surévaluation.
+- **Programme de 12 semaines** généré selon vos résultats : il reprend où vous en êtes après une réévaluation et se prolonge sur demande.
+- **Cours guidé de 10, 15, 30 ou 45 min** : vocabulaire, conversation, grammaire, mise en situation, bilan ; reprise d'un cours interrompu.
+- **Professeur IA** (Claude, via `backend/`) :
+  - conversation écrite ou vocale, une question à la fois ;
+  - corrections regroupées en bilan, en français ;
+  - 8 simulations professionnelles et évaluation de fin de séance.
+- **Vocabulaire** : 69 entrées (43 finance, 16 professionnel, 10 quotidien) ; répétition espacée SM-2, listes personnelles, mots ajoutés par l'apprenant.
+- **Grammaire** : 44 exercices interactifs ; les erreurs reviennent jusqu'à leur résolution.
+- **Prononciation** : 8 sons difficiles pour les francophones, résultat mot par mot, intelligibilité, débit, pauses, réécoute de sa voix.
+- **Compréhension orale** : 12 dialogues originaux (A2 à C1, 3 vitesses, 4 accents) avec progression automatique.
+- **Suivi** :
+  - tableau de bord ;
+  - graphiques sur 7, 30 et 90 jours, et sur un an ;
+  - évaluation hebdomadaire, rapport mensuel partageable, rappels quotidiens bienveillants.
+- **Confidentialité** :
+  - base chiffrée (SQLCipher et Android Keystore), sans sauvegarde infonuagique ;
+  - consentements explicites, export et suppression des données.
+
+## Documentation
 | Document | Contenu |
 |---|---|
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, couches, données, sécurité, décisions |
-| [docs/API.md](docs/API.md) | Contrat du serveur IA (aucune clé dans l'APK) |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, couches, données, moteurs pédagogiques |
+| [docs/API.md](docs/API.md) | Contrat du serveur IA |
 | [docs/BACKEND.md](docs/BACKEND.md) | Déployer le serveur IA (Cloud Run), coûts, sécurité |
 | [docs/SETUP.md](docs/SETUP.md) | Compiler, tester, installer, signer |
-| [docs/PHASES.md](docs/PHASES.md) | État d'avancement réel par phase |
+| [docs/PUBLISHING.md](docs/PUBLISHING.md) | Publier sur Google Play |
+| [docs/PRIVACY.md](docs/PRIVACY.md) | Politique de confidentialité |
+| [docs/PHASES.md](docs/PHASES.md) | Avancement réel et limites connues |
 
+## Compiler
 ```bash
-./gradlew test            # 114 tests automatisés (application + serveur)
+./gradlew test            # tests automatisés (application et serveur)
+./gradlew lintDebug       # analyse statique
 ./gradlew assembleDebug   # APK installable : app/build/outputs/apk/debug/app-debug.apk
-./gradlew bundleRelease   # AAB : app/build/outputs/bundle/release/app-release.aab
+./gradlew bundleRelease   # AAB pour Google Play (signature : docs/SETUP.md)
 ```
+À chaque envoi sur `main`, GitHub Actions lance les tests et lint, puis publie l'APK dans les artefacts du workflow.

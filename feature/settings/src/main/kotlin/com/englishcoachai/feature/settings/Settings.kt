@@ -1,5 +1,6 @@
 package com.englishcoachai.feature.settings
 
+import com.englishcoachai.core.designsystem.ChipRow
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -87,8 +88,8 @@ fun SettingsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             OutlinedTextField(occupation, { occupation = it }, Modifier.fillMaxWidth(), label = { Text("Poste") }, singleLine = true,
                 placeholder = { Text("Ex. : conseiller en financement hypothécaire") })
             Text("Objectif quotidien : $goal min · $days jours par semaine", style = MaterialTheme.typography.bodyMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(15, 30, 45, 60).forEach { FilterChip(goal == it, { goal = it }, { Text(if (it == 60) "1 h" else "$it min", maxLines = 1) }) } }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(3, 4, 5, 6, 7).forEach { FilterChip(days == it, { days = it }, { Text("$it j") }) } }
+            ChipRow { listOf(15, 30, 45, 60).forEach { FilterChip(goal == it, { goal = it }, { Text(if (it == 60) "1 h" else "$it min", maxLines = 1) }) } }
+            ChipRow { listOf(3, 4, 5, 6, 7).forEach { FilterChip(days == it, { days = it }, { Text("$it j") }) } }
             Button(onClick = { vm.saveProfile(name, occupation, goal, days) }) { Text("Enregistrer le profil") }
 
             HorizontalDivider()
@@ -102,7 +103,7 @@ fun SettingsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             HorizontalDivider()
             SectionTitle("Séances et rappels")
             Text("Durée par défaut d'une séance", style = MaterialTheme.typography.bodyMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(10, 15, 30, 45).forEach { FilterChip(prefs.sessionMinutes == it, { vm.setSessionMinutes(it) }, { Text("$it min") }) } }
+            ChipRow { listOf(10, 15, 30, 45).forEach { FilterChip(prefs.sessionMinutes == it, { vm.setSessionMinutes(it) }, { Text("$it min") }) } }
             ToggleRow("Rappel quotidien", "Chaque jour à %02d h %02d · bouton « Plus tard » pour déplacer la séance".format(prefs.reminderHour, prefs.reminderMinute), prefs.reminderEnabled) { on ->
                 if (on && Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 else vm.setReminder(on, prefs.reminderHour, prefs.reminderMinute)

@@ -1,5 +1,6 @@
 package com.englishcoachai.feature.onboarding
 
+import com.englishcoachai.core.designsystem.ChipRow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -185,9 +186,9 @@ private fun ProfileStep(s: OnboardingState, vm: OnboardingViewModel) {
     OutlinedTextField(s.occupation, vm::setOccupation, Modifier.fillMaxWidth(), label = { Text("Poste (facultatif)") }, singleLine = true,
         placeholder = { Text("Ex. : conseiller en financement hypothécaire") })
     Text("Temps par jour", style = MaterialTheme.typography.titleSmall)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(15, 30, 45, 60).forEach { FilterChip(s.goalMinutes == it, { vm.setGoalMinutes(it) }, { Text(if (it == 60) "1 h" else "$it min", maxLines = 1) }) } }
+    ChipRow { listOf(15, 30, 45, 60).forEach { FilterChip(s.goalMinutes == it, { vm.setGoalMinutes(it) }, { Text(if (it == 60) "1 h" else "$it min", maxLines = 1) }) } }
     Text("Jours par semaine", style = MaterialTheme.typography.titleSmall)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(3, 4, 5, 6, 7).forEach { FilterChip(s.daysPerWeek == it, { vm.setDays(it) }, { Text("$it") }) } }
+    ChipRow { listOf(3, 4, 5, 6, 7).forEach { FilterChip(s.daysPerWeek == it, { vm.setDays(it) }, { Text("$it") }) } }
     Body("Recommandé : 30 minutes, 5 jours par semaine. Vous pourrez changer ces réglages à tout moment.")
 }
 
