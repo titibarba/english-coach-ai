@@ -67,6 +67,8 @@ interface ActivityDao {
     fun observeSessionSummaries(userId: Long): Flow<List<SessionSummaryRow>>
     @Transaction @Query("SELECT * FROM conversation_session WHERE userId = :userId ORDER BY startedAt")
     suspend fun allSessionsWithMessages(userId: Long): List<SessionWithMessages>
+    @Query("SELECT * FROM conversation_session WHERE userId = :userId AND evaluationJson IS NOT NULL ORDER BY startedAt")
+    fun observeEvaluatedSessions(userId: Long): Flow<List<ConversationSessionEntity>>
     @Query("DELETE FROM conversation_session WHERE id = :id") suspend fun deleteSession(id: Long)
     @Query("DELETE FROM conversation_session WHERE userId = :userId") suspend fun deleteAllSessions(userId: Long)
     @Query("SELECT audioPath FROM conversation_message WHERE audioPath IS NOT NULL UNION SELECT audioPath FROM pronunciation_attempt WHERE audioPath IS NOT NULL")

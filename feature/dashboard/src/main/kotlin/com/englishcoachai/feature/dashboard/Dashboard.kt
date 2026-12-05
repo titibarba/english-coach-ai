@@ -40,6 +40,8 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.englishcoachai.core.data.AssessmentRepository
 import com.englishcoachai.core.data.LessonRepository
+import com.englishcoachai.core.data.ReportRepository
+import androidx.compose.material.icons.outlined.FactCheck
 import com.englishcoachai.core.model.LessonStatus
 import com.englishcoachai.core.model.LessonSummary
 import kotlinx.coroutines.launch
@@ -72,12 +74,14 @@ data class DashboardUiState(
     val hasPlacement: Boolean = true,
     val reassessmentDue: Boolean = false,
     val nextLesson: LessonSummary? = null,
+    val weeklyDue: Boolean = false,
 )
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     users: UserRepository, progress: ProgressRepository, prefs: PreferencesRepository, assessments: AssessmentRepository,
     lessons: LessonRepository,
+    reports: ReportRepository,
 ) : ViewModel() {
     init { viewModelScope.launch { lessons.ensureLessons() } }
     private val base = combine(users.profile, progress.dashboardStats, progress.consistency, prefs.preferences) { p, s, c, pr ->
@@ -85,13 +89,14 @@ class DashboardViewModel @Inject constructor(
     }
     val state: StateFlow<DashboardUiState> = combine(base, assessments.history, assessments.reassessmentDue, lessons.nextLesson) { b, hist, due, next ->
         b.copy(hasPlacement = hist.isNotEmpty(), reassessmentDue = due, nextLesson = next)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
+    }.let { flow -> combine(flow, reports.weeklyDue) { s, w -> s.copy(weeklyDue = w) } }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
 }
 
 class DashboardActions(
     val openLesson: () -> Unit, val openReview: () -> Unit, val openTutor: () -> Unit,
     val openSimulations: () -> Unit, val openFinance: () -> Unit, val openSettings: () -> Unit, val openProgress: () -> Unit,
     val openAssessment: () -> Unit,
+    val openWeekly: () -> Unit = {},
 )
 
 fun NavGraphBuilder.dashboardScreen(actions: DashboardActions) {
@@ -134,6 +139,8 @@ fun DashboardScreen(state: DashboardUiState, a: DashboardActions) {
                     Icons.Outlined.Quiz, a.openAssessment,
                 )
             }
+            if (state.weeklyDue) NavCard("Évaluation de la semaine", "8 questions, 5 minutes : vocabulaire et grammaire de la semaine.",
+                Icons.Outlined.FactCheck, a.openWeekly)
             state.consistency?.let { c ->
                 Text(consistencyMessage(c), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

@@ -69,6 +69,9 @@ import com.englishcoachai.feature.program.ProgramRoute
 import com.englishcoachai.feature.program.programScreen
 import com.englishcoachai.feature.progress.ProgressRoute
 import com.englishcoachai.feature.progress.progressScreen
+import com.englishcoachai.feature.progress.reportScreens
+import com.englishcoachai.feature.progress.ReportRoute
+import com.englishcoachai.feature.progress.WeeklyReviewRoute
 import com.englishcoachai.feature.pronunciation.PronunciationRoute
 import com.englishcoachai.feature.pronunciation.pronunciationScreens
 import com.englishcoachai.feature.pronunciation.DrillRoute
@@ -153,6 +156,7 @@ fun AppNavHost(nav: NavHostController, startWithOnboarding: Boolean) {
                 openSettings = { nav.navigate(SettingsRoute) },
                 openProgress = { nav.navigateTopLevel(TopLevelDestination.PROGRESS) },
                 openAssessment = { nav.navigate(AssessmentRoute) },
+                openWeekly = { nav.navigate(WeeklyReviewRoute) },
             )
         )
         programScreen(openAssessment = { nav.navigate(AssessmentRoute) }, openLesson = { id -> nav.navigate(LessonRunRoute(id)) })
@@ -178,7 +182,9 @@ fun AppNavHost(nav: NavHostController, startWithOnboarding: Boolean) {
         financeScreen(back, openReview = { nav.navigate(VocabularyReviewRoute(VocabularyCategory.FINANCE.name)) }, openSimulations = { nav.navigate(SimulationRoute) })
         simulationScreen(back) { s -> nav.navigate(TutorChatRoute(s.mode.name, scenarioId = s.id)) }
         historyScreen(back) { s -> nav.navigate(TutorChatRoute(s.mode.name, sessionId = s.id)) }
-        progressScreen(openHistory = { nav.navigate(HistoryRoute) }, openAssessment = { nav.navigate(AssessmentRoute) })
+        progressScreen(openHistory = { nav.navigate(HistoryRoute) }, openAssessment = { nav.navigate(AssessmentRoute) },
+            openWeekly = { nav.navigate(WeeklyReviewRoute) }, openReport = { monthly -> nav.navigate(ReportRoute(monthly)) })
+        reportScreens(back, openWeeklyReport = { nav.navigate(ReportRoute(false)) { popUpTo<WeeklyReviewRoute> { inclusive = true } } })
         settingsScreen(back)
     }
 }

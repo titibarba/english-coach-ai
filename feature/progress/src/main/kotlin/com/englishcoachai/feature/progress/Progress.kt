@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.testTag
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,6 +29,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.englishcoachai.core.data.AssessmentRepository
+import com.englishcoachai.core.data.ConversationRepository
+import com.englishcoachai.core.data.ListeningRepository
 import com.englishcoachai.core.data.PronunciationRepository
 import com.englishcoachai.core.model.VoiceStats
 import com.englishcoachai.core.data.ChartPeriod
@@ -63,8 +66,11 @@ import javax.inject.Inject
 @HiltViewModel
 class ProgressViewModel @Inject constructor(
     progress: ProgressRepository, users: UserRepository, assessments: AssessmentRepository, pronunciation: PronunciationRepository,
+    conversations: ConversationRepository, listening: ListeningRepository,
 ) : ViewModel() {
     val voice = pronunciation.stats.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val conversationScores = conversations.scores.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val listeningResults = listening.results.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val history = assessments.history.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val period = MutableStateFlow(ChartPeriod.WEEK)
     val series = period.flatMapLatest { progress.series(it) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -72,7 +78,7 @@ class ProgressViewModel @Inject constructor(
     val skills = users.skillLevels.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 }
 
-fun NavGraphBuilder.progressScreen(openHistory: () -> Unit, openAssessment: () -> Unit) {
+fun NavGraphBuilder.progressScreen(openHistory: () -> Unit, openAssessment: () -> Unit, openWeekly: () -> Unit, openReport: (Boolean) -> Unit) {
     composable<ProgressRoute> {
         val vm: ProgressViewModel = hiltViewModel()
         val period by vm.period.collectAsStateWithLifecycle()
@@ -81,7 +87,10 @@ fun NavGraphBuilder.progressScreen(openHistory: () -> Unit, openAssessment: () -
         val skills by vm.skills.collectAsStateWithLifecycle()
         val history by vm.history.collectAsStateWithLifecycle()
         val voice by vm.voice.collectAsStateWithLifecycle()
-        ProgressScreen(period, { vm.period.value = it }, series, consistency, skills, history, voice, openHistory, openAssessment)
+        val conv by vm.conversationScores.collectAsStateWithLifecycle()
+        val lis by vm.listeningResults.collectAsStateWithLifecycle()
+        ProgressScreen(period, { vm.period.value = it }, series, consistency, skills, history, voice, openHistory, openAssessment,
+            extra = { ProgressExtras(conv, lis, openWeekly, openReport) })
     }
 }
 
@@ -91,6 +100,7 @@ private val dayFmt = DateTimeFormatter.ofPattern("d MMM", Locale.CANADA_FRENCH)
 fun ProgressScreen(
     period: ChartPeriod, onPeriod: (ChartPeriod) -> Unit, series: List<DailyActivity>, consistency: Consistency?,
     skills: List<SkillLevel>, history: List<AssessmentSummary>, voice: VoiceStats?, openHistory: () -> Unit, openAssessment: () -> Unit,
+    extra: @Composable () -> Unit = {},
 ) {
     EcScreen("Progression", actions = { IconButton(onClick = openHistory) { Icon(Icons.Outlined.History, "Historique") } }) { pad ->
         Column(Modifier.verticalScroll(rememberScrollState()).padding(pad), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -115,6 +125,7 @@ fun ProgressScreen(
                         style = MaterialTheme.typography.bodySmall)
                 }
             }
+            extra()
             consistency?.let {
                 SectionTitle("Régularité")
                 Text("${it.daysPracticedLast7} jour(s) sur 7 · ${it.daysPracticedLast30} jour(s) sur 30 · meilleure série : ${it.longestStreak} jour(s)",
@@ -156,7 +167,29 @@ fun ProgressScreen(
                     }
                 }
             }
-            PhaseNotice(9, "Évaluation hebdomadaire, rapport mensuel et courbes de progression en conversation et en compréhension orale.")
+
         }
     }
+}
+
+@Composable
+private fun ProgressExtras(
+    conv: List<com.englishcoachai.core.model.ConversationScore>, lis: List<com.englishcoachai.core.model.ListeningResult>,
+    openWeekly: () -> Unit, openReport: (Boolean) -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { openReport(false) }, modifier = Modifier.weight(1f).testTag("open_weekly_report")) { Text("Bilan semaine", maxLines = 1) }
+        OutlinedButton(onClick = { openReport(true) }, modifier = Modifier.weight(1f).testTag("open_monthly_report")) { Text("Rapport mensuel", maxLines = 1) }
+    }
+    OutlinedButton(onClick = openWeekly, modifier = Modifier.fillMaxWidth()) { Text("Faire l'évaluation de la semaine") }
+    SectionTitle("Progression en conversation")
+    if (conv.isEmpty()) Text("Touchez « Évaluer » à la fin d'une conversation avec le professeur IA pour suivre votre progression.",
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    else BarChart(conv.takeLast(12).map { it.average }, "Il y a ${conv.takeLast(12).size} séances", "Dernière",
+        "Notes de conversation : dernière ${"%.1f".format(conv.last().average)} sur 5")
+    SectionTitle("Progression en compréhension orale")
+    if (lis.isEmpty()) Text("Faites quelques exercices d'écoute pour suivre votre progression.",
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    else BarChart(lis.takeLast(12).map { it.score }, "Il y a ${lis.takeLast(12).size} écoutes", "Dernière",
+        "Scores d'écoute : dernier ${(lis.last().score * 100).toInt()} %")
 }

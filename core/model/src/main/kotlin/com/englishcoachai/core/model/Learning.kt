@@ -187,3 +187,31 @@ data class ListeningExercise(
 data class ListeningResult(val code: String, val level: CefrLevel, val score: Float, val atMillis: Long)
 
 data class VocabularyList(val id: Long, val name: String, val isSystem: Boolean, val items: List<VocabularyItem>)
+
+/** Rapport sur une période (semaine ou mois), comparé à la période précédente de même durée. */
+data class PeriodReport(
+    val fromEpochDay: Long,
+    val toEpochDay: Long,
+    val totalSeconds: Long,
+    val previousTotalSeconds: Long,
+    val daysPracticed: Int,
+    val previousDaysPracticed: Int,
+    val lessonsCompleted: Int,
+    val wordsReviewed: Int,
+    val conversationSeconds: Long,
+    /** Moyenne des scores d'écoute (0 à 1) sur la période ; null si aucune écoute. */
+    val listeningAverage: Float?,
+    val previousListeningAverage: Float?,
+    /** Intelligibilité moyenne (0 à 1) des lectures à voix haute ; null si aucune. */
+    val pronunciationAverage: Float?,
+    /** Moyenne des notes d'évaluation de conversation (1 à 5) ; null si aucune séance évaluée. */
+    val conversationScore: Float?,
+    val previousConversationScore: Float?,
+    val weeklyQuizScore: Float?,
+    val topMistakes: List<UserMistake>,
+)
+
+/** Score moyen d'une séance de conversation évaluée par l'IA (1 à 5). */
+data class ConversationScore(val atMillis: Long, val average: Float)
+
+data class WeeklyQuizResult(val atMillis: Long, val score: Float, val vocabulary: Float, val grammar: Float)

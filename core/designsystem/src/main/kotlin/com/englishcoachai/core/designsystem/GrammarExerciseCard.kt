@@ -71,7 +71,8 @@ fun GrammarExerciseCard(
                     Text(picked.joinToString(" ") { exercise.options[it] }.ifEmpty { "…" }, style = MaterialTheme.typography.bodyLarge)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         order.filter { it !in picked }.forEach { i ->
-                            InputChip(selected = false, onClick = { if (feedback == null) picked = picked + i }, label = { Text(exercise.options[i]) })
+                            InputChip(selected = false, onClick = { if (feedback == null) picked = picked + i }, label = { Text(exercise.options[i]) },
+                                modifier = Modifier.testTag("reorder_chip"))
                         }
                     }
                     if (feedback == null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

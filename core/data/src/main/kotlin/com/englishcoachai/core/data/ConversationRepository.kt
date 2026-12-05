@@ -97,6 +97,16 @@ class ConversationRepository @Inject constructor(
 
     suspend fun delete(sessionId: Long) = dao.deleteSession(sessionId)
 
+    /** Note moyenne (1 à 5) de chaque séance évaluée par l'IA, pour suivre la progression en conversation. */
+    val scores: Flow<List<com.englishcoachai.core.model.ConversationScore>> =
+        users.profile.filterNotNull().flatMapLatest { dao.observeEvaluatedSessions(it.id) }.map { l ->
+            l.mapNotNull { s ->
+                val scores = runCatching { evalJson.decodeFromString(StoredEvaluation.serializer(), s.evaluationJson!!) }.getOrNull()
+                    ?.criteria?.mapNotNull { it.score }.orEmpty()
+                scores.takeIf { it.isNotEmpty() }?.let { com.englishcoachai.core.model.ConversationScore(s.endedAt ?: s.startedAt, it.average().toFloat()) }
+            }
+        }
+
     fun evaluation(sessionId: Long): Flow<SessionEvaluation?> = dao.observeSession(sessionId).map { s ->
         s?.evaluationJson?.let { runCatching { evalJson.decodeFromString(StoredEvaluation.serializer(), it).toModel() }.getOrNull() }
     }
