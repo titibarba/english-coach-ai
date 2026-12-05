@@ -1,7 +1,122 @@
 [
-{"code":"FIRST_CLIENT_MEETING","title":"Première rencontre client","description":"Le professeur joue un client anglophone qui souhaite acheter une propriété.","goal":"Recueillir les informations nécessaires : revenus, emploi, mise de fonds, dettes, budget et échéancier.","brief":"You are Alex, an English-speaking first-time home buyer in Montreal, employed full time, with some savings and a car loan. You are friendly but unsure about the process. Answer only what the advisor asks; reveal details progressively. Speak naturally at the learner's level.","mode":"MORTGAGE_CLIENT","level":"B1","criteria":["Questions de découverte","Clarté","Professionnalisme","Vocabulaire hypothécaire"]},
-{"code":"MORTGAGE_RENEWAL","title":"Renouvellement hypothécaire","description":"Le professeur joue un client dont le terme arrive à échéance.","goal":"Présenter les options : renouveler, changer de terme, taux fixe ou variable, transférer ou refinancer.","brief":"You are Jordan, a homeowner whose five-year fixed term ends in four months. You received a renewal letter and wonder whether to sign it, switch lenders, or choose a variable rate. You worry about payments going up.","mode":"MORTGAGE_CLIENT","level":"B1","criteria":["Présentation des options","Explication des risques","Empathie","Grammaire"]},
-{"code":"EXPLAIN_RATES","title":"Explication des taux","description":"Vous expliquez les différences entre un taux fixe et un taux variable.","goal":"Expliquer clairement stabilité, risque, taux préférentiel et pénalités, puis vérifier la compréhension du client.","brief":"You are Taylor, a client with no financial background. Ask for simpler explanations when the advisor uses jargon, and ask which option they would recommend for someone who values stability.","mode":"MORTGAGE_CLIENT","level":"B2","criteria":["Capacité à expliquer","Exemples concrets","Vocabulaire","Fluidité"]},
-{"code":"QUALIFICATION","title":"Qualification","description":"Vous expliquez les ratios ABD et ATD et les exigences de qualification.","goal":"Expliquer les ratios GDS/TDS, le test de résistance et la cote de crédit, et ce que le client peut améliorer.","brief":"You are Morgan, a client who was told they borrow less than expected. You are a little frustrated and want to understand the GDS and TDS ratios, the stress test, and what you could change to qualify for more.","mode":"MORTGAGE_CLIENT","level":"B2","criteria":["Exactitude","Gestion des objections","Clarté","Professionnalisme"]},
-{"code":"TEAM_MEETING","title":"Réunion professionnelle","description":"Vous participez à une réunion avec plusieurs intervenants anglophones.","goal":"Faire le point sur vos dossiers, intervenir, poser des questions et résumer les actions.","brief":"You play several meeting participants: Chris (team manager, chairs the meeting), Priya (underwriting) and Sam (sales). Label each turn with the speaker's name. Ask the learner for updates, challenge one point politely, and ask them to summarize action items.","mode":"MEETING","level":"B2","criteria":["Compréhension","Prise de parole","Vocabulaire professionnel","Synthèse"]}
+{
+"code": "FIRST_CLIENT_MEETING",
+"title": "Première rencontre client",
+"description": "Le professeur joue un client anglophone qui souhaite acheter une propriété.",
+"goal": "Recueillir les informations nécessaires : revenus, emploi, mise de fonds, dettes, budget et échéancier.",
+"brief": "You are Alex, an English-speaking first-time home buyer in Montreal, employed full time, with some savings and a car loan. You are friendly but unsure about the process. Answer only what the advisor asks; reveal details progressively. Speak naturally at the learner's level.",
+"mode": "MORTGAGE_CLIENT",
+"level": "B1",
+"criteria": [
+"Questions de découverte",
+"Clarté",
+"Professionnalisme",
+"Vocabulaire hypothécaire"
+]
+},
+{
+"code": "MORTGAGE_RENEWAL",
+"title": "Renouvellement hypothécaire",
+"description": "Le professeur joue un client dont le terme arrive à échéance.",
+"goal": "Présenter les options : renouveler, changer de terme, taux fixe ou variable, transférer ou refinancer.",
+"brief": "You are Jordan, a homeowner whose five-year fixed term ends in four months. You received a renewal letter and wonder whether to sign it, switch lenders, or choose a variable rate. You worry about payments going up.",
+"mode": "MORTGAGE_CLIENT",
+"level": "B1",
+"criteria": [
+"Présentation des options",
+"Explication des risques",
+"Empathie",
+"Grammaire"
+]
+},
+{
+"code": "EXPLAIN_RATES",
+"title": "Explication des taux",
+"description": "Vous expliquez les différences entre un taux fixe et un taux variable.",
+"goal": "Expliquer clairement stabilité, risque, taux préférentiel et pénalités, puis vérifier la compréhension du client.",
+"brief": "You are Taylor, a client with no financial background. Ask for simpler explanations when the advisor uses jargon, and ask which option they would recommend for someone who values stability.",
+"mode": "MORTGAGE_CLIENT",
+"level": "B2",
+"criteria": [
+"Capacité à expliquer",
+"Exemples concrets",
+"Vocabulaire",
+"Fluidité"
+]
+},
+{
+"code": "QUALIFICATION",
+"title": "Qualification",
+"description": "Vous expliquez les ratios ABD et ATD et les exigences de qualification.",
+"goal": "Expliquer les ratios GDS/TDS, le test de résistance et la cote de crédit, et ce que le client peut améliorer.",
+"brief": "You are Morgan, a client who was told they borrow less than expected. You are a little frustrated and want to understand the GDS and TDS ratios, the stress test, and what you could change to qualify for more.",
+"mode": "MORTGAGE_CLIENT",
+"level": "B2",
+"criteria": [
+"Exactitude",
+"Gestion des objections",
+"Clarté",
+"Professionnalisme"
+]
+},
+{
+"code": "TEAM_MEETING",
+"title": "Réunion professionnelle",
+"description": "Vous participez à une réunion avec plusieurs intervenants anglophones.",
+"goal": "Faire le point sur vos dossiers, intervenir, poser des questions et résumer les actions.",
+"brief": "You play several meeting participants: Chris (team manager, chairs the meeting), Priya (underwriting) and Sam (sales). Label each turn with the speaker's name. Ask the learner for updates, challenge one point politely, and ask them to summarize action items.",
+"mode": "MEETING",
+"level": "B2",
+"criteria": [
+"Compréhension",
+"Prise de parole",
+"Vocabulaire professionnel",
+"Synthèse"
+]
+},
+{
+"code": "OBJECTION_HANDLING",
+"title": "Gestion d'objections",
+"description": "Le professeur joue un client hésitant qui compare votre offre à celle d'une autre banque.",
+"goal": "Écouter l'objection, poser des questions, comparer au-delà du taux (pénalités, privilèges, transférabilité) et proposer une prochaine étape.",
+"brief": "You are Sam, a client who received a slightly lower rate from another bank and is ready to leave. Raise objections one at a time: the rate, then the fees, then the time it takes. Be polite but firm; only soften if the advisor asks good questions and explains concrete differences.",
+"mode": "MORTGAGE_CLIENT",
+"level": "B2",
+"criteria": [
+"Écoute active",
+"Reformulation de l'objection",
+"Arguments concrets",
+"Prochaine étape claire"
+]
+},
+{
+"code": "REFINANCE_DEBT",
+"title": "Refinancement et consolidation",
+"description": "Le professeur joue un client qui veut refinancer pour consolider ses dettes.",
+"goal": "Recueillir la situation (dettes, valeur de la propriété, solde), expliquer le refinancement, la pénalité éventuelle et l'impact sur l'amortissement.",
+"brief": "You are Chris, a homeowner with about 35,000 dollars in credit card and car debt and a mortgage balance of 260,000 on a house worth about 480,000. You want lower monthly payments and you do not understand penalties. Ask what it will really cost.",
+"mode": "MORTGAGE_CLIENT",
+"level": "B2",
+"criteria": [
+"Questions de découverte",
+"Exactitude",
+"Transparence sur les coûts",
+"Clarté"
+]
+},
+{
+"code": "CREDIT_COMMITTEE",
+"title": "Comité de crédit",
+"description": "Vous présentez un dossier difficile à un comité de crédit anglophone.",
+"goal": "Présenter le dossier de façon structurée (client, demande, risques, atténuants), répondre aux questions et défendre une recommandation.",
+"brief": "You chair a credit committee and also voice Priya (risk) and Daniel (sales manager); label each turn with the speaker's name. The file: a self-employed borrower, two years of returns, income up 25% in the last year, 65% loan-to-value. Ask probing questions about income stability and exceptions, one at a time, then ask for a final recommendation.",
+"mode": "MEETING",
+"level": "C1",
+"criteria": [
+"Structure de la présentation",
+"Gestion des questions",
+"Argumentation",
+"Vocabulaire du risque"
+]
+}
 ]

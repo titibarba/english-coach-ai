@@ -5,6 +5,7 @@ import com.englishcoachai.core.common.AppClock
 import com.englishcoachai.core.database.dao.ContentDao
 import com.englishcoachai.core.database.dao.VocabularyDao
 import com.englishcoachai.core.database.entity.GrammarExerciseEntity
+import com.englishcoachai.core.database.entity.ListeningExerciseEntity
 import com.englishcoachai.core.database.entity.ProfessionalScenarioEntity
 import com.englishcoachai.core.database.entity.VocabularyItemEntity
 import com.englishcoachai.core.database.entity.VocabularyListEntity
@@ -23,6 +24,10 @@ import javax.inject.Singleton
 
 @Serializable internal data class VocabSeed(val term: String, val fr: String, val def: String, val ipa: String, val ex: String, val exFr: String = "", val level: String, val cat: String)
 @Serializable internal data class ScenarioSeed(val code: String, val title: String, val description: String, val goal: String, val brief: String, val mode: String, val level: String, val criteria: List<String>)
+@Serializable internal data class ListeningQuestionSeed(val q: String, val o: List<String>, val a: Int)
+@Serializable internal data class ListeningSeed(val code: String, val title: String, val level: String, val speed: String, val accent: String, val module: String, val lines: List<String>, val questions: List<ListeningQuestionSeed>)
+@Serializable internal data class StoredListeningQuestion(val q: String, val o: List<String>, val a: Int)
+
 @Serializable internal data class GrammarSeed(val code: String, val topic: String, val level: String, val type: String, val prompt: String, val options: List<String>, val answer: String, val fr: String)
 
 /**
@@ -64,6 +69,17 @@ class ContentSeeder @Inject constructor(
                 evaluationCriteriaJson = json.encodeToString(it.criteria),
             )
         })
+        contentDao.insertListening(read<List<ListeningSeed>>("seed/listening.json").map { l ->
+            ListeningExerciseEntity(
+                code = l.code, title = l.title, transcript = l.lines.joinToString("\n"), speed = l.speed, accent = l.accent,
+                level = CefrLevel.valueOf(l.level), module = com.englishcoachai.core.model.LearningModule.valueOf(l.module),
+                // Choix mélangés de façon déterministe : la bonne réponse n'est jamais toujours à la même place.
+                questionsJson = json.encodeToString(l.questions.mapIndexed { i, q ->
+                    val order = q.o.indices.shuffled(kotlin.random.Random(l.code.hashCode() * 31 + i))
+                    StoredListeningQuestion(q.q, order.map { q.o[it] }, order.indexOf(q.a))
+                }),
+            )
+        })
         contentDao.insertGrammar(read<List<GrammarSeed>>("seed/grammar.json").map {
             GrammarExerciseEntity(
                 code = it.code, topic = it.topic, level = CefrLevel.valueOf(it.level), type = it.type, prompt = it.prompt,
@@ -76,7 +92,7 @@ class ContentSeeder @Inject constructor(
         context.assets.open(path).bufferedReader().use { json.decodeFromString<T>(it.readText()) }
 
     companion object {
-        const val CONTENT_VERSION = 2
+        const val CONTENT_VERSION = 3
         const val FINANCE_LIST = "Finance and Mortgage Vocabulary"
     }
 }

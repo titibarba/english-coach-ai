@@ -158,3 +158,30 @@ data class PronunciationAttemptSummary(
     val id: Long, val targetText: String, val transcript: String, val matchRatio: Float,
     val missedWords: List<String>, val wordsPerMinute: Float?, val pauseCount: Int?, val audioPath: String?, val createdAtMillis: Long,
 )
+
+enum class ListeningSpeed(val labelFr: String, val rate: Float) { SLOW("Lente", 0.8f), NORMAL("Normale", 1.0f), FAST("Rapide", 1.2f) }
+
+enum class EnglishAccent(val tag: String, val labelFr: String) {
+    CANADIAN("en-CA", "Canadien"), AMERICAN("en-US", "Américain"), BRITISH("en-GB", "Britannique"), AUSTRALIAN("en-AU", "Australien");
+    companion object { fun of(tag: String) = entries.firstOrNull { it.tag == tag } ?: CANADIAN }
+}
+
+data class DialogueLine(val speaker: String, val text: String)
+
+data class ListeningQuestion(val question: String, val options: List<String>, val answerIndex: Int)
+
+data class ListeningExercise(
+    val id: Long,
+    val code: String,
+    val title: String,
+    val lines: List<DialogueLine>,
+    val speed: ListeningSpeed,
+    val accent: EnglishAccent,
+    val level: CefrLevel,
+    val module: LearningModule,
+    val questions: List<ListeningQuestion>,
+    /** Meilleur score obtenu (0 à 1), null si jamais fait. */
+    val bestScore: Float? = null,
+)
+
+data class ListeningResult(val code: String, val level: CefrLevel, val score: Float, val atMillis: Long)

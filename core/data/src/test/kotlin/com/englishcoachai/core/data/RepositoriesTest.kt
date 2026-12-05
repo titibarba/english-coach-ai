@@ -67,7 +67,8 @@ class RepositoriesTest {
             "Credit report", "Debt consolidation", "Home equity", "Property taxes", "Closing costs", "CMHC insurance",
             "First Home Savings Account", "Tax-Free Savings Account", "Registered Retirement Savings Plan")
         assertTrue(finance.map { it.term }.containsAll(required))
-        assertEquals(5, db.contentDao().observeScenarios().first().size)
+        assertEquals(8, db.contentDao().observeScenarios().first().size)
+        assertEquals(12, db.contentDao().observeListening().first().size)
         val total = db.vocabularyDao().observe(null, "").first().size
 
         // Progression existante préservée lors d'un nouveau chargement

@@ -28,6 +28,7 @@ interface ContentDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertListening(items: List<ListeningExerciseEntity>)
     @Query("SELECT * FROM listening_exercise ORDER BY level, speed") fun observeListening(): Flow<List<ListeningExerciseEntity>>
+    @Query("SELECT * FROM listening_exercise WHERE code = :code") suspend fun listeningByCode(code: String): ListeningExerciseEntity?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertLessons(items: List<LessonEntity>)
     @Upsert suspend fun upsertProgress(progress: LessonProgressEntity)

@@ -63,7 +63,8 @@ import com.englishcoachai.feature.lesson.lessonScreens
 import com.englishcoachai.feature.lesson.LessonRunRoute
 import com.englishcoachai.feature.grammar.GrammarPracticeRoute
 import com.englishcoachai.feature.listening.ListeningRoute
-import com.englishcoachai.feature.listening.listeningScreen
+import com.englishcoachai.feature.listening.listeningScreens
+import com.englishcoachai.feature.listening.ListeningExerciseRoute
 import com.englishcoachai.feature.program.ProgramRoute
 import com.englishcoachai.feature.program.programScreen
 import com.englishcoachai.feature.progress.ProgressRoute
@@ -169,7 +170,9 @@ fun AppNavHost(nav: NavHostController, startWithOnboarding: Boolean) {
         )
         composable<PracticeRoute> { PracticeHub(nav) }
         pronunciationScreens(back) { code -> nav.navigate(DrillRoute(code)) }
-        listeningScreen(back) { nav.navigate(TutorChatRoute(TutorMode.LISTENING.name)) }
+        listeningScreens(back, openExercise = { code ->
+            nav.navigate(ListeningExerciseRoute(code)) { popUpTo<ListeningRoute>() }
+        }) { nav.navigate(TutorChatRoute(TutorMode.LISTENING.name)) }
         grammarScreen(back) { topic -> nav.navigate(GrammarPracticeRoute(topic)) }
         vocabularyScreens(back) { category -> nav.navigate(VocabularyReviewRoute(category?.name)) }
         financeScreen(back, openReview = { nav.navigate(VocabularyReviewRoute(VocabularyCategory.FINANCE.name)) }, openSimulations = { nav.navigate(SimulationRoute) })

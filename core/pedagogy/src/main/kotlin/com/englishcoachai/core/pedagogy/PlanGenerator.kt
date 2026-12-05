@@ -29,6 +29,7 @@ object PlanGenerator {
     )
     val DEFAULT_LEVEL = CefrLevel.A2
     private val SCENARIOS = listOf("FIRST_CLIENT_MEETING", "MORTGAGE_RENEWAL", "EXPLAIN_RATES", "QUALIFICATION", "TEAM_MEETING")
+    private val ADVANCED_SCENARIOS = listOf("OBJECTION_HANDLING", "REFINANCE_DEBT", "CREDIT_COMMITTEE")
 
     fun generate(input: PlanInput, fromWeek: Int = 1, toWeek: Int = ProgramBlueprint.INITIAL_WEEKS): List<LessonPlanItem> {
         val days = input.daysPerWeek.coerceIn(1, 7)
@@ -105,8 +106,12 @@ object PlanGenerator {
     }
 
     private fun professionalStep(w: WeekPlan, week: Int, day: Int): LessonStep = when (w.primaryModule) {
-        LearningModule.CANADIAN_FINANCE, LearningModule.ADVANCED_CONVERSATION ->
+        LearningModule.CANADIAN_FINANCE ->
             LessonStep(SegmentType.PROFESSIONAL, tutorMode = TutorMode.MORTGAGE_CLIENT, scenarioCode = SCENARIOS[(week + day) % 4], noteFr = "Simulation client")
+        LearningModule.ADVANCED_CONVERSATION -> ADVANCED_SCENARIOS[(week + day) % ADVANCED_SCENARIOS.size].let { code ->
+            LessonStep(SegmentType.PROFESSIONAL, tutorMode = if (code == "CREDIT_COMMITTEE") TutorMode.MEETING else TutorMode.MORTGAGE_CLIENT,
+                scenarioCode = code, noteFr = if (code == "CREDIT_COMMITTEE") "Comité de crédit" else "Simulation client avancée")
+        }
         LearningModule.PROFESSIONAL ->
             if (day % 2 == 0) LessonStep(SegmentType.PROFESSIONAL, tutorMode = TutorMode.MEETING, scenarioCode = "TEAM_MEETING", noteFr = "Simulation de réunion")
             else LessonStep(SegmentType.PROFESSIONAL, tutorMode = TutorMode.PROFESSIONAL, noteFr = "Échange professionnel")

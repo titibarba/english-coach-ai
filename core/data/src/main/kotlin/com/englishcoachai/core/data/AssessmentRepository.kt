@@ -105,7 +105,7 @@ class AssessmentRepository @Inject constructor(
     }
 
     val history: Flow<List<AssessmentSummary>> = userId.flatMapLatest { userDao.observeAssessments(it) }.map { list ->
-        list.filter { it.completedAt != null }.map { a ->
+        list.filter { it.completedAt != null && it.type == PLACEMENT }.map { a ->
             val wl = runCatching { json.decodeFromString(StoredPlacement.serializer(), a.resultsJson).workingLevel }.getOrNull()
             AssessmentSummary(a.id, a.type, a.completedAt!!, wl?.let { runCatching { CefrLevel.valueOf(it) }.getOrNull() })
         }

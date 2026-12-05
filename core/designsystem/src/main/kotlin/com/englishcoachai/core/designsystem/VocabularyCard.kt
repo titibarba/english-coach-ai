@@ -36,9 +36,38 @@ import java.util.Locale
 class Speaker internal constructor(private val tts: TextToSpeech?, private val ready: () -> Boolean) {
     val isAvailable: Boolean get() = ready()
     fun speak(text: String, rate: Float = 0.9f) {
+        tts?.setLanguage(Locale.CANADA) // réinitialise aussi la voix choisie pour un dialogue
+        tts?.setPitch(1f)
         tts?.setSpeechRate(rate)
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, text.hashCode().toString())
     }
+
+    /**
+     * Lit un dialogue : une voix distincte par interlocuteur (autre voix de la même langue si l'appareil en propose,
+     * sinon une hauteur différente). Retourne false si l'accent demandé n'est pas installé (voix canadienne utilisée).
+     */
+    fun speakDialogue(lines: List<Pair<String, String>>, accentTag: String, rate: Float): Boolean {
+        val engine = tts ?: return false
+        val wanted = Locale.forLanguageTag(accentTag)
+        val available = engine.isLanguageAvailable(wanted) >= TextToSpeech.LANG_COUNTRY_AVAILABLE
+        val locale = if (available) wanted else Locale.CANADA
+        engine.setLanguage(locale)
+        val voices = runCatching { engine.voices.orEmpty().filter { it.locale == locale && !it.isNetworkConnectionRequired } }
+            .getOrDefault(emptyList()).sortedBy { it.name }
+        engine.stop()
+        val speakers = lines.map { it.first }.distinct()
+        lines.forEachIndexed { i, (speaker, text) ->
+            val index = speakers.indexOf(speaker)
+            val voice = voices.getOrNull(index)
+            if (voice != null && voices.size >= 2) { engine.voice = voice; engine.setPitch(1f) } else engine.setPitch(if (index % 2 == 0) 1.0f else 0.78f)
+            engine.setSpeechRate(rate)
+            engine.speak(text, TextToSpeech.QUEUE_ADD, null, "line-$i")
+            engine.playSilentUtterance(350, TextToSpeech.QUEUE_ADD, "pause-$i")
+        }
+        return available
+    }
+
+    fun stop() { tts?.stop() }
 }
 
 @Composable
