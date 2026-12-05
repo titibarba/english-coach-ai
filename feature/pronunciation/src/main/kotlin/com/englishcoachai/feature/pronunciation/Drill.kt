@@ -121,7 +121,8 @@ class DrillViewModel @Inject constructor(
 
     fun selectSentence(i: Int) { if (_ui.value.phase != RecordPhase.LISTENING) _ui.value = DrillUi(sentenceIndex = i) }
 
-    fun acceptConsent() = viewModelScope.launch { prefs.setVoiceRecordingConsent(true) }
+    /** Enregistre le consentement PUIS poursuit : l'audio n'est jamais traité avant que le consentement soit écrit. */
+    fun acceptConsent(then: () -> Unit) = viewModelScope.launch { prefs.setVoiceRecordingConsent(true); then() }
 
     fun record(live: Boolean = false) {
         if (_ui.value.phase == RecordPhase.LISTENING) { engine.stop(); return }
@@ -176,13 +177,16 @@ private fun DrillScreen(vm: DrillViewModel, ui: DrillUi, consent: Boolean?, hist
     val context = LocalContext.current
     var askConsent by rememberSaveable { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) vm.record() }
+    fun startAfterConsent() {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+            permission.launch(Manifest.permission.RECORD_AUDIO)
+        else vm.record()
+    }
     fun start() {
         when {
             consent == null -> Unit
             !consent -> askConsent = true
-            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ->
-                permission.launch(Manifest.permission.RECORD_AUDIO)
-            else -> vm.record()
+            else -> startAfterConsent()
         }
     }
     val d = vm.drill
@@ -238,7 +242,8 @@ private fun DrillScreen(vm: DrillViewModel, ui: DrillUi, consent: Boolean?, hist
             }
         }
     }
-    if (askConsent) VoiceConsentDialog(onAccept = { askConsent = false; vm.acceptConsent() }, onDismiss = { askConsent = false })
+    // Accepter lance directement l'enregistrement : pas de second toucher, ni de nouvelle demande pendant l'écriture du consentement.
+    if (askConsent) VoiceConsentDialog(onAccept = { askConsent = false; vm.acceptConsent { startAfterConsent() } }, onDismiss = { askConsent = false })
 }
 
 @Composable

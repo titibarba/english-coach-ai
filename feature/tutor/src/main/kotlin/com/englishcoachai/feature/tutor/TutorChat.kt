@@ -133,7 +133,7 @@ class TutorChatViewModel @Inject constructor(
         }
     }
 
-    fun acceptVoiceConsent() = viewModelScope.launch { prefs.setVoiceRecordingConsent(true) }
+    fun acceptVoiceConsent(then: () -> Unit) = viewModelScope.launch { prefs.setVoiceRecordingConsent(true); then() }
 
     override fun onCleared() { engine.stop() }
     val mode: TutorMode = runCatching { TutorMode.valueOf(route.mode) }.getOrDefault(TutorMode.FREE)

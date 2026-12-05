@@ -61,17 +61,20 @@ fun NavGraphBuilder.tutorScreens(
         val context = LocalContext.current
         var askConsent by rememberSaveable { mutableStateOf(false) }
         val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) vm.toggleDictation() }
+        val startAfterConsent = {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+                permission.launch(Manifest.permission.RECORD_AUDIO)
+            else vm.toggleDictation()
+        }
         val voice = if (!vm.voiceMode) null else VoiceControls(rate, ready = consent != null) {
-            when {
-                consent == null -> Unit
-                consent == false -> askConsent = true
-                ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED ->
-                    permission.launch(Manifest.permission.RECORD_AUDIO)
-                else -> vm.toggleDictation()
+            when (consent) {
+                null -> Unit
+                false -> askConsent = true
+                true -> startAfterConsent()
             }
         }
         TutorChatScreen(vm.mode.labelFr, messages, ui, evaluation, vm::evaluate, voice, vm::send, vm::toggleCorrections, vm::clearCorrections, onBack)
-        if (askConsent) VoiceConsentDialog(onAccept = { askConsent = false; vm.acceptVoiceConsent() }, onDismiss = { askConsent = false })
+        if (askConsent) VoiceConsentDialog(onAccept = { askConsent = false; vm.acceptVoiceConsent { startAfterConsent() } }, onDismiss = { askConsent = false })
     }
     composable<VoiceConversationRoute> {
         VoiceConversationScreen({ mode -> openChat(TutorChatRoute(mode.name, voice = true)) }, onBack)

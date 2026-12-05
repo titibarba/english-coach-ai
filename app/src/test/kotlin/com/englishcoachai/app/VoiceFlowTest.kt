@@ -75,10 +75,9 @@ class VoiceFlowTest : AppTestBase() {
         shot("p6_02_consentement")
         assertEquals(0, engine.recordCalls)
         compose.onNodeWithText("J'accepte").performClick()
-        compose.waitUntil(10_000) { !hasText("Enregistrement de votre voix") }
-        assertTrue(runBlocking { prefs.preferences.first().voiceRecordingConsent })
-        compose.onNodeWithTag("record_button").performClick()
+        // Accepter démarre l'enregistrement sans second toucher.
         compose.waitUntil(10_000) { has("drill_result") }
+        assertEquals(1, engine.recordCalls)
         compose.onNodeWithTag("drill_result").performScrollTo()
         shot("p6_03_resultat")
         assertTrue(hasText("Entendu : « I sink the third payment is due this month »"))
