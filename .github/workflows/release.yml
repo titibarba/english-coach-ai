@@ -1,9 +1,11 @@
 name: Release APK
 
-# Publie l'APK installable en « Release » GitHub à chaque étiquette de version (ex. v1.0.0).
+# Publie l'APK installable en « Release » GitHub, une fois par numéro de version
+# (versionName dans app/build.gradle.kts). Pour publier une nouvelle version : augmenter versionName.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,24 +17,38 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Version à publier
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)"
+          echo "tag=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "$v" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+
       - uses: actions/setup-java@v5
+        if: steps.version.outputs.exists == 'false'
         with:
           distribution: temurin
           java-version: "17"
 
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.version.outputs.exists == 'false'
 
       - name: Construire l'APK
+        if: steps.version.outputs.exists == 'false'
         run: |
           ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk EnglishCoachAI.apk
 
       - name: Publier la release
+        if: steps.version.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" EnglishCoachAI.apk \
-            --title "English Coach AI $GITHUB_REF_NAME" \
+          gh release create "${{ steps.version.outputs.tag }}" EnglishCoachAI.apk \
+            --target "$GITHUB_SHA" \
+            --title "English Coach AI ${{ steps.version.outputs.tag }}" \
             --notes "APK à installer directement sur un téléphone Android 8 ou plus récent.
 
           Installation : téléchargez EnglishCoachAI.apk depuis le téléphone, ouvrez-le, puis autorisez l'installation depuis cette source si Android le demande.
