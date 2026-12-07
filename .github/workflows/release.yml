@@ -1,0 +1,40 @@
+name: Release APK
+
+# Publie l'APK installable en « Release » GitHub à chaque étiquette de version (ex. v1.0.0).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Construire l'APK
+        run: |
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk EnglishCoachAI.apk
+
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" EnglishCoachAI.apk \
+            --title "English Coach AI $GITHUB_REF_NAME" \
+            --notes "APK à installer directement sur un téléphone Android 8 ou plus récent.
+
+          Installation : téléchargez EnglishCoachAI.apk depuis le téléphone, ouvrez-le, puis autorisez l'installation depuis cette source si Android le demande.
+
+          Version de test (signature de débogage) : elle s'installe à côté d'une future version Google Play. Voir docs/PHASES.md pour les points à vérifier sur appareil."

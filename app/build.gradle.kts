@@ -15,8 +15,8 @@ android {
     namespace = "com.englishcoachai.app"
     defaultConfig {
         applicationId = "com.englishcoachai.app"
-        versionCode = 5
-        versionName = "0.6.0-phase6"
+        versionCode = 10
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
     }

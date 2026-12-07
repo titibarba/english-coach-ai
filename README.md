@@ -5,6 +5,10 @@
 Application Android native pour apprendre l'anglais au quotidien. Elle est pensée pour un professionnel francophone du financement hypothécaire au Québec.
 L'interface est en français et l'apprentissage se fait en anglais. Les leçons fonctionnent hors ligne, et un professeur IA est disponible via un serveur sécurisé.
 
+## Télécharger
+**[Télécharger l'APK (dernière version)](https://github.com/titibarba/english-coach-ai/releases/latest/download/EnglishCoachAI.apk)**
+Android 8 ou plus récent. Ouvrez le fichier sur le téléphone et autorisez l'installation si Android le demande.
+
 ## Fonctionnalités
 - **Accueil et test de positionnement** : 8 compétences évaluées séparément ; jamais de niveau global tiré d'un test écrit, jamais de surévaluation.
 - **Programme de 12 semaines** généré selon vos résultats : il reprend où vous en êtes après une réévaluation et se prolonge sur demande.
